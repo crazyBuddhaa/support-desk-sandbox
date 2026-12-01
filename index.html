@@ -270,8 +270,9 @@ button { font: inherit; }
 .main.show-convo .inbox { display: none; }
 .main.show-convo .convo { display: flex; }
 .back { display: inline-flex; }
-.convo-head { padding: 10px 12px; flex-wrap: wrap; }
-.actions { width: 100%; justify-content: flex-start; }
+.convo-head { padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
+.actions { width: 100%; flex-wrap: nowrap; justify-content: stretch; gap: 6px; }
+.actions .btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 8px 6px; font-size: .75rem; gap: 5px; }
 .messages { padding: 14px; }
 .msg { max-width: 86%; }
 .composer textarea { font-size: 16px; }
