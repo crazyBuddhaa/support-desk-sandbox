@@ -1,0 +1,2600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="csrf-token" content="sandbox-csrf-token">
+<title>Support Desk · Ultimate Tech App (Sandbox)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+--primary: #8d37e2; --primary-dark: #6e1bb0; --primary-soft: #f3e9fe; --ink: #1e1b2e; --muted: #6b6880;
+--line: #ebe6f3; --canvas: #f6f4fa; --surface: #ffffff; --amber: #b45309; --amber-soft: #fef3c7;
+--green: #15803d; --green-soft: #dcfce7; --red: #b91c1c; --red-soft: #fee2e2;
+--top-h: 64px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; color: var(--ink); background: var(--canvas); font-size: 14px; }
+button { font: inherit; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.top { height: var(--top-h); display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
+.top-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.top-brand img { max-height: 32px; max-width: 150px; }
+.top-brand .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: .95rem; flex-shrink: 0; }
+.top-brand .divider { width: 1px; height: 24px; background: var(--line); }
+.top-brand strong { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.online { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .82rem; margin-left: 8px; min-width: 0; }
+.online .pulse { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #dcfce7; flex-shrink: 0; }
+.online span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+.icon-btn:hover { background: var(--canvas); color: var(--primary); }
+.icon-btn.is-on { color: var(--primary); background: var(--primary-soft); }
+.me { display: flex; align-items: center; gap: 10px; padding-left: 10px; margin-left: 4px; border-left: 1px solid var(--line); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; flex-shrink: 0; text-transform: uppercase; }
+.me-name { font-weight: 600; font-size: .86rem; white-space: nowrap; }
+.logout { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 7px 12px; cursor: pointer; font-size: .8rem; font-weight: 500; }
+.logout:hover { color: var(--red); border-color: #fecaca; }
+.main { height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); display: grid; grid-template-columns: 340px minmax(0, 1fr) 320px; }
+.inbox { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 12px; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: transparent; border-radius: 10px; padding: 8px 4px; color: var(--muted); font-size: .78rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tab .count { font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.tab.is-active { background: var(--primary-soft); color: var(--primary); }
+.tab.is-active .count { color: var(--primary); }
+.tab.has-waiting .count { color: var(--amber); }
+.search { padding: 10px 12px 0; }
+.search input { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; font-size: .84rem; outline: none; background: var(--canvas); }
+.search input:focus { border-color: rgba(141, 55, 226, .5); background: #fff; }
+.list { flex: 1; overflow-y: auto; padding: 8px; }
+.item { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 4px 10px; cursor: pointer; color: inherit; align-items: center; }
+.item + .item { margin-top: 2px; }
+.item:hover { background: var(--canvas); }
+.item.is-current { background: var(--primary-soft); border-color: rgba(141, 55, 226, .2); }
+.item .avatar { grid-row: span 2; width: 38px; height: 38px; background: #efe9f8; color: var(--primary); }
+.item-name { font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-time { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.item-preview { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item.is-unread .item-preview { color: var(--ink); font-weight: 500; }
+.item-side { display: flex; justify-content: flex-end; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); display: inline-block; }
+.pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: .7rem; font-weight: 600; white-space: nowrap; }
+.pill.waiting { background: var(--amber-soft); color: var(--amber); }
+.pill.mine { background: var(--primary-soft); color: var(--primary); }
+.pill.other { background: #eef0f4; color: #475569; }
+.pill.closed { background: #f1f5f9; color: #64748b; }
+.empty-list { text-align: center; color: var(--muted); padding: 48px 20px; font-size: .86rem; line-height: 1.6; }
+.empty-list i { font-size: 1.8rem; color: #cfc6de; display: block; margin-bottom: 10px; }
+.convo { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); }
+.convo-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); padding: 24px; }
+.convo-empty .art { width: 84px; height: 84px; border-radius: 26px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-size: 2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(141, 55, 226, .3); margin-bottom: 18px; }
+.convo-empty h2 { font-family: 'Outfit', sans-serif; color: var(--ink); margin: 0 0 6px; font-size: 1.35rem; }
+.convo-empty p { margin: 0; max-width: 340px; line-height: 1.6; }
+.convo-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 68px; }
+.back { display: none; }
+.convo-title { min-width: 0; flex: 1; }
+.convo-title h2 { margin: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.convo-title p { margin: 2px 0 0; font-size: .78rem; color: var(--muted); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 14px; font-size: .8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.btn:hover { border-color: rgba(141, 55, 226, .4); color: var(--primary); }
+.btn.primary { border: 0; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 8px 18px rgba(141, 55, 226, .28); }
+.btn.primary:hover { color: #fff; filter: brightness(1.05); }
+.btn.danger:hover { color: var(--red); border-color: #fecaca; }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn-info { display: none; }
+.banner { margin: 12px 18px 0; padding: 10px 14px; border-radius: 12px; font-size: .82rem; display: flex; align-items: center; gap: 10px; }
+.banner.warn { background: var(--amber-soft); color: var(--amber); }
+.banner.info { background: #eef2ff; color: #3730a3; }
+.banner.error { background: var(--red-soft); color: var(--red); }
+.messages { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; }
+.msg { display: flex; flex-direction: column; max-width: 72%; }
+.msg.them { align-self: flex-start; align-items: flex-start; }
+.msg.us { align-self: flex-end; align-items: flex-end; }
+.bubble { padding: 10px 14px; border-radius: 18px; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.bubble p { margin: 0; white-space: pre-wrap; }
+.msg.them .bubble { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.msg.them .bubble a { color: var(--primary); }
+.msg.us .bubble { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border-bottom-right-radius: 5px; }
+.msg.us .bubble a { color: #fff; }
+.bubble.has-image { padding: 4px; }
+.bubble.has-image p { padding: 6px 10px; }
+.bubble img { display: block; max-width: 260px; max-height: 280px; border-radius: 14px; }
+.meta { font-size: .7rem; color: var(--muted); margin-top: 4px; padding: 0 4px; }
+.system { align-self: center; font-size: .74rem; color: var(--muted); background: #ece7f5; padding: 5px 12px; border-radius: 999px; text-align: center; max-width: 90%; }
+.pending { opacity: .55; }
+.meta-edit { display: none; border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; padding: 0 0 0 8px; opacity: 0; }
+.messages.can-edit .msg.own .meta-edit { display: inline; }
+.messages.can-edit .msg.own:hover .meta-edit, .meta-edit:focus-visible, .msg.is-editing .meta-edit { opacity: 1; }
+.meta-edit:focus-visible { outline: 2px solid rgba(141, 55, 226, .4); outline-offset: 2px; border-radius: 4px; }
+.msg.is-editing .bubble { box-shadow: 0 0 0 3px rgba(141, 55, 226, .3); }
+.editing-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 8px 10px 8px 14px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); font-size: .8rem; font-weight: 500; }
+.editing-bar span { flex: 1; min-width: 0; }
+.editing-bar button { border: 1px solid rgba(141, 55, 226, .25); background: #fff; color: var(--ink); border-radius: 8px; padding: 5px 12px; font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
+.editing-bar button:hover { color: var(--primary); }
+.composer.is-editing label[for="fileInput"] { opacity: .35; pointer-events: none; }
+.composer-wrap { background: var(--surface); border-top: 1px solid var(--line); padding: 10px 16px 12px; }
+.hint { font-size: .74rem; color: var(--muted); margin: 0 0 8px 4px; }
+.preview { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .8rem; }
+.preview img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+.preview-video { width: 44px; height: 44px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.preview-video[hidden], .preview img[hidden] { display: none; }
+.preview span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.composer { display: flex; align-items: flex-end; gap: 8px; }
+.composer textarea { flex: 1; resize: none; min-height: 44px; max-height: 160px; border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; font: inherit; font-size: .9rem; line-height: 1.45; outline: none; background: var(--canvas); color: var(--ink); }
+.composer textarea:focus { border-color: rgba(141, 55, 226, .5); background: #fff; box-shadow: 0 0 0 3px rgba(141, 55, 226, .12); }
+.composer textarea:disabled { opacity: .6; }
+.send { width: 44px; height: 44px; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.send:disabled { opacity: .5; cursor: default; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.card { background: var(--surface); border-left: 1px solid var(--line); overflow-y: auto; min-height: 0; }
+.card-inner { padding: 20px 18px 28px; }
+.card-bar { display: none; position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 12px; }
+.card-back { border: 0; background: var(--primary-soft); color: var(--primary); border-radius: 10px; padding: 9px 14px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.card-back:hover { filter: brightness(.97); }
+.card-back:focus-visible { outline: 3px solid rgba(141, 55, 226, .35); outline-offset: 2px; }
+.card-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: .84rem; }
+.profile { text-align: center; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.profile .avatar { width: 56px; height: 56px; font-size: 1.2rem; margin-bottom: 10px; }
+.profile h3 { margin: 0; font-size: 1rem; }
+.profile p { margin: 2px 0 0; color: var(--muted); font-size: .8rem; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.stat { background: var(--canvas); border-radius: 12px; padding: 10px 12px; }
+.stat span { display: block; font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.stat strong { font-family: 'Outfit', sans-serif; font-size: 1rem; }
+.facts { margin: 0 0 18px; display: grid; gap: 8px; font-size: .82rem; }
+.facts div { display: flex; justify-content: space-between; gap: 10px; }
+.facts dt { color: var(--muted); flex-shrink: 0; }
+.facts dd { margin: 0; min-width: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.copy { border: 0; background: transparent; color: var(--primary); cursor: pointer; padding: 0 0 0 6px; }
+.section-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin: 18px 0 8px; }
+.rows { display: grid; gap: 6px; }
+.row { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .78rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+.row b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row small { color: var(--muted); }
+.row .right { text-align: right; }
+.tag { font-size: .68rem; font-weight: 600; border-radius: 6px; padding: 1px 6px; }
+.tag.ok { background: var(--green-soft); color: var(--green); }
+.tag.warn { background: var(--amber-soft); color: var(--amber); }
+.tag.bad { background: var(--red-soft); color: var(--red); }
+.tag.neutral { background: #f1f5f9; color: #64748b; }
+.none { color: var(--muted); font-size: .8rem; }
+.lookup-form { display: flex; gap: 6px; }
+.lookup-form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: .8rem; background: var(--canvas); color: var(--ink); outline: none; }
+.lookup-form input:focus { border-color: rgba(141, 55, 226, .5); background: #fff; box-shadow: 0 0 0 3px rgba(141, 55, 226, .12); }
+.lookup-form button { width: 38px; flex-shrink: 0; border: 0; border-radius: 10px; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); cursor: pointer; }
+.lookup-form button:disabled { opacity: .6; cursor: default; }
+.lookup-hint { margin: 6px 2px 0; font-size: .72rem; color: var(--muted); }
+.lookup-results { display: grid; gap: 8px; margin-top: 10px; }
+.lookup-results:empty { display: none; }
+.hit { border: 1px solid rgba(141, 55, 226, .22); background: #fcfaff; border-radius: 12px; padding: 10px 12px; font-size: .78rem; }
+.hit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hit-kind { font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.hit-title { display: block; margin: 3px 0 8px; font-size: .86rem; overflow-wrap: anywhere; }
+.hit-facts { margin: 0; display: grid; gap: 4px; }
+.hit-facts div { display: flex; justify-content: space-between; gap: 10px; }
+.hit-facts dt { color: var(--muted); flex-shrink: 0; }
+.hit-facts dd { margin: 0; min-width: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.hit-items { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--line); display: grid; gap: 4px; }
+.hit-items li { display: flex; justify-content: space-between; gap: 10px; }
+.hit-items li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.hit-items li span:last-child { flex-shrink: 0; color: var(--muted); }
+.hit-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mini { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.mini:hover { border-color: rgba(141, 55, 226, .4); color: var(--primary); }
+.mini.primary { border-color: transparent; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+.mini.primary:hover { color: #fff; filter: brightness(1.05); }
+.row.clickable { cursor: pointer; transition: border-color .15s, background .15s; }
+.row.clickable:hover { border-color: rgba(141, 55, 226, .4); background: #fcfaff; }
+.dialog { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(30, 27, 46, .5); }
+.dialog[hidden] { display: none; }
+.dialog-box { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 26px 24px 20px; text-align: center; box-shadow: 0 30px 60px rgba(30, 16, 60, .25); animation: dialog-in .16s ease-out; }
+.dialog-icon { width: 54px; height: 54px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 14px; background: var(--primary-soft); color: var(--primary); }
+.dialog-icon.danger { background: var(--red-soft); color: var(--red); }
+.dialog-box h3 { margin: 0 0 6px; font-family: 'Outfit', sans-serif; font-size: 1.15rem; }
+.dialog-box p { margin: 0 0 20px; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.dialog-actions { display: flex; gap: 8px; }
+.dialog-actions .btn { flex: 1; justify-content: center; padding: 11px 14px; }
+.btn.solid-danger { border: 0; color: #fff; background: linear-gradient(135deg, #dc2626, #b91c1c); box-shadow: 0 8px 18px rgba(185, 28, 28, .25); }
+.btn.solid-danger:hover { color: #fff; filter: brightness(1.05); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.signed-out { position: fixed; inset: 0; background: rgba(30, 27, 46, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.signed-out div { background: #fff; border-radius: 18px; padding: 26px; max-width: 360px; text-align: center; }
+.signed-out h3 { margin: 0 0 8px; font-family: 'Outfit', sans-serif; }
+.signed-out p { margin: 0 0 16px; color: var(--muted); }
+.icon-btn:focus-visible, .btn:focus-visible, .tab:focus-visible, .item:focus-visible, .send:focus-visible, .logout:focus-visible { outline: 3px solid rgba(141, 55, 226, .35); outline-offset: 2px; }
+
+/* === SANDBOX TOOLBAR (REMOVE BEFORE DEPLOYING) === */
+.sb-bar { position: fixed; left: 14px; bottom: 14px; z-index: 90; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px; background: #1e1b2e; color: #fff; box-shadow: 0 12px 30px rgba(15, 10, 35, .28); font-size: .74rem; }
+.sb-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(141, 55, 226, .35); color: #e9d5ff; font-weight: 600; letter-spacing: .02em; }
+.sb-btn { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .72rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sb-btn:hover { background: rgba(255,255,255,.18); }
+.sb-toggle { width: 28px; height: 28px; padding: 0; justify-content: center; }
+.sb-bar.is-collapsed .sb-item { display: none; }
+
+@media (max-width: 1199px) {
+.main { grid-template-columns: 320px minmax(0, 1fr); }
+.card { position: fixed; top: var(--top-h); right: 0; bottom: 0; width: min(340px, 100%); z-index: 20; transform: translateX(100%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
+.card.is-open { transform: none; visibility: visible; box-shadow: -20px 0 40px rgba(30, 16, 60, .12); transition: transform .2s ease; }
+.btn-info { display: inline-flex; }
+.card-bar { display: block; }
+}
+@media (max-width: 767px) {
+.top { padding: 0 12px; gap: 8px; }
+.top-brand img, .top-brand .logo-mark, .top-brand .divider, .online, .me-name { display: none; }
+.main { grid-template-columns: 1fr; }
+.convo { display: none; }
+.main.show-convo .inbox { display: none; }
+.main.show-convo .convo { display: flex; }
+.back { display: inline-flex; }
+.convo-head { padding: 10px 12px; flex-wrap: wrap; }
+.actions { width: 100%; justify-content: flex-start; }
+.messages { padding: 14px; }
+.msg { max-width: 86%; }
+.composer textarea { font-size: 16px; }
+.card { width: 100%; }
+.sb-bar { left: 8px; bottom: 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
+}
+@media (pointer: coarse) {
+.messages.can-edit .msg.own .meta-edit { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .dialog-box { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+<div class="top-brand">
+<span class="logo-mark" aria-hidden="true">UT</span>
+<span class="divider"></span>
+<strong>Support Desk</strong>
+</div>
+<div class="online" title="Agents online now"><span class="pulse"></span><span id="onlineList">You</span></div>
+<div class="top-actions">
+<button type="button" class="icon-btn" id="soundBtn" title="Sound alerts" aria-pressed="false"><i class="fa-solid fa-volume-high"></i></button>
+<button type="button" class="icon-btn" id="notifyBtn" title="Desktop notifications" aria-pressed="false"><i class="fa-regular fa-bell"></i></button>
+<div class="me">
+<span class="avatar" aria-hidden="true">O</span>
+<span class="me-name">Oluwafemi</span>
+<form method="post" action="https://ultimatetechapp.com/support-desk/logout" id="logoutForm">
+<input type="hidden" name="_token" value="sandbox-csrf-token" autocomplete="off">
+<button type="submit" class="logout">Log out</button>
+</form>
+</div>
+</div>
+</header>
+<div class="main" id="main">
+<aside class="inbox" aria-label="Chats">
+<nav class="tabs" role="tablist">
+<button type="button" class="tab is-active" data-tab="waiting" role="tab"><span class="count" data-count="waiting">0</span>Waiting</button>
+<button type="button" class="tab" data-tab="mine" role="tab"><span class="count" data-count="mine">0</span>Mine</button>
+<button type="button" class="tab" data-tab="closed" role="tab"><span class="count"><i class="fa-solid fa-box-archive" style="font-size:.9rem"></i></span>Ended</button>
+</nav>
+<div class="search" id="searchWrap" hidden>
+<label class="sr-only" for="search">Search ended chats</label>
+<input type="search" id="search" placeholder="Search by username or email">
+</div>
+<div class="list" id="list"></div>
+</aside>
+<section class="convo" id="convo" aria-live="polite">
+<div class="convo-empty" id="convoEmpty">
+<div class="art"><i class="fa-solid fa-comments"></i></div>
+<h2>Pick a chat to start</h2>
+<p>New chats show up under Waiting. Pick one up and it moves to Mine, so the rest of the team knows you have it.</p>
+</div>
+<div id="convoView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div class="convo-head">
+<button type="button" class="icon-btn back" id="backBtn" aria-label="Back to chats"><i class="fa-solid fa-arrow-left"></i></button>
+<span class="avatar" id="convoAvatar" aria-hidden="true"></span>
+<div class="convo-title">
+<h2 id="convoName"></h2>
+<p id="convoSub"></p>
+</div>
+<div class="actions">
+<button type="button" class="btn primary" id="claimBtn"><i class="fa-solid fa-hand"></i> Pick up</button>
+<button type="button" class="btn" id="releaseBtn"><i class="fa-solid fa-arrow-rotate-left"></i> Hand back</button>
+<button type="button" class="btn danger" id="closeBtn"><i class="fa-solid fa-circle-stop"></i> End chat</button>
+<button type="button" class="btn btn-info" id="infoBtn"><i class="fa-regular fa-id-card"></i> Customer</button>
+</div>
+</div>
+<div class="banner" id="banner" hidden></div>
+<div class="messages" id="messages" data-mv-group></div>
+<div class="composer-wrap">
+<p class="hint" id="hint" hidden></p>
+<div class="editing-bar" id="editingBar" hidden>
+<i class="fa-solid fa-pen" aria-hidden="true"></i>
+<span>Editing your message. The customer will see it marked as edited.</span>
+<button type="button" id="cancelEdit">Cancel</button>
+</div>
+<div class="preview" id="preview" hidden>
+<img src="" alt="">
+<span class="preview-video" hidden><i class="fa-solid fa-film" aria-hidden="true"></i></span>
+<span class="preview-name"></span>
+<button type="button" class="icon-btn" id="removeImage" aria-label="Remove attachment"><i class="fa-solid fa-xmark"></i></button>
+</div>
+<form class="composer" id="composer">
+<label class="icon-btn" for="fileInput" title="Attach an image or video" tabindex="0"><i class="fa-solid fa-paperclip"></i><span class="sr-only">Attach an image or video</span></label>
+<input type="file" class="file-input" id="fileInput" accept="image/jpeg,image/png,image/webp,video/*">
+<label class="sr-only" for="input">Reply</label>
+<textarea id="input" rows="1" maxlength="2000" placeholder="Write a reply…"></textarea>
+<button type="submit" class="send" id="sendBtn" aria-label="Send reply"><i class="fa-solid fa-paper-plane"></i></button>
+</form>
+</div>
+</div>
+</section>
+<aside class="card" id="card" aria-label="Customer details">
+<div class="card-bar">
+<button type="button" class="card-back" id="cardBack"><i class="fa-solid fa-arrow-left"></i> Back to chat</button>
+</div>
+<div class="card-empty" id="cardEmpty">Customer details show here when you open a chat.</div>
+<div class="card-inner" id="cardInner" hidden></div>
+</aside>
+</div>
+<div class="dialog" id="dialog" hidden>
+<div class="dialog-box" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+<span class="dialog-icon" id="dialogIcon" aria-hidden="true"></span>
+<h3 id="dialogTitle"></h3>
+<p id="dialogText"></p>
+<div class="dialog-actions">
+<button type="button" class="btn" id="dialogCancel">Cancel</button>
+<button type="button" class="btn primary" id="dialogOk">OK</button>
+</div>
+</div>
+</div>
+<div class="signed-out" id="signedOut" hidden>
+<div>
+<h3>You've been signed out</h3>
+<p>Your session ended or your account was disabled.</p>
+<button type="button" class="btn primary" id="sbRelogin">Log in again (Sandbox)</button>
+</div>
+</div>
+
+<!-- SANDBOX CONTROLS (REMOVE BEFORE DEPLOYING) -->
+<div class="sb-bar" id="sbBar" aria-label="Sandbox controls">
+<span class="sb-badge sb-item"><i class="fa-solid fa-flask"></i> Sandbox</span>
+<button type="button" class="sb-btn sb-item" id="sbNewChat" title="Simulate a new customer entering Waiting"><i class="fa-solid fa-user-plus"></i> + Incoming chat</button>
+<button type="button" class="sb-btn sb-item" id="sbReply" title="Simulate a customer reply in the active chat"><i class="fa-solid fa-comment-dots"></i> + Customer reply</button>
+<button type="button" class="sb-btn sb-item" id="sbReset" title="Reset mock data"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+<button type="button" class="sb-btn sb-toggle" id="sbToggle" title="Collapse/expand sandbox bar" aria-label="Toggle sandbox controls"><i class="fa-solid fa-chevron-left"></i></button>
+</div>
+
+<style>
+a[data-mv] { cursor: zoom-in; }
+a.mv-vtile[data-mv] { cursor: pointer; }
+.mv { position: fixed; inset: 0; z-index: 100000; font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1e1b2e; -webkit-tap-highlight-color: transparent; }
+.mv *, .mv *::before, .mv *::after { box-sizing: border-box; }
+.mv[hidden], .mv [hidden] { display: none !important; }
+.mv-lock, .mv-lock body { overflow: hidden !important; }
+.mv-bg { position: absolute; inset: 0; background: radial-gradient(900px 520px at 50% -10%, #efe2fd 0%, rgba(239, 226, 253, 0) 70%), #f7f5fb; }
+.mv-bg.mv-anim { transition: opacity .22s ease; }
+.mv-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px 14px; }
+.mv-caption { flex: 1; min-width: 0; margin: 0; font-size: .86rem; font-weight: 600; line-height: 1.3; color: #1e1b2e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-zoomed .mv-caption { flex: 0 1 auto; margin-right: auto; padding: 7px 14px; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(30, 16, 60, .1); }
+.mv-tools { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
+.mv-btn { width: 42px; height: 42px; margin: 0; padding: 0; border-radius: 50%; border: 1px solid #ebe6f3; background: #fff; color: #6e1bb0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; box-shadow: 0 6px 16px rgba(30, 16, 60, .08); transition: transform .15s ease, border-color .15s ease, color .15s ease; }
+.mv-btn:hover { color: #8d37e2; border-color: rgba(141, 55, 226, .4); transform: translateY(-1px); }
+.mv-btn:focus-visible { outline: 3px solid rgba(141, 55, 226, .35); outline-offset: 2px; }
+.mv-btn:disabled { opacity: .35; cursor: default; transform: none; }
+.mv-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.mv-close { border: 0; color: #fff; background: linear-gradient(135deg, #8d37e2, #6e1bb0); box-shadow: 0 8px 20px rgba(141, 55, 226, .32); }
+.mv-close:hover { color: #fff; }
+.mv-zoom .mv-out, .mv-zoomed .mv-zoom .mv-in { display: none; }
+.mv-zoomed .mv-zoom .mv-out { display: block; }
+.mv-stage { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: calc(70px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom)); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mv-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; margin: 0; border-radius: 14px; background: #fff; box-shadow: 0 24px 60px rgba(30, 16, 60, .18), 0 2px 8px rgba(30, 16, 60, .06); transform-origin: center center; will-change: transform; cursor: zoom-in; opacity: 0; transition: opacity .18s ease; -webkit-user-drag: none; user-select: none; }
+.mv-img.mv-ready { opacity: 1; }
+.mv-img.mv-anim { transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .18s ease; }
+.mv-zoomed .mv-img { cursor: grab; }
+.mv-dragging .mv-img { cursor: grabbing; }
+.mv-video { position: relative; flex-shrink: 0; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 24px 60px rgba(30, 16, 60, .18), 0 2px 8px rgba(30, 16, 60, .06); }
+.mv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mv-spin { position: absolute; left: 50%; top: 50%; z-index: 1; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 3px solid #e9dcfb; border-top-color: #8d37e2; animation: mv-rot .8s linear infinite; pointer-events: none; }
+.mv-fail { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 48px); max-width: 300px; margin: 0; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid #ebe6f3; color: #6b6880; font-size: .86rem; line-height: 1.5; text-align: center; }
+.mv-nav { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; border: 1px solid #ebe6f3; box-shadow: 0 12px 30px rgba(30, 16, 60, .12); }
+.mv-nav .mv-btn { width: 38px; height: 38px; border: 0; background: #f3e9fe; box-shadow: none; }
+.mv-count { min-width: 66px; text-align: center; font-size: .8rem; font-weight: 600; color: #1e1b2e; }
+.mv-vtile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 220px; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: #efe6fb; color: #6e1bb0; text-decoration: none !important; font-size: .78rem; font-weight: 600; line-height: 1.35; text-align: center; }
+a.mv-vtile > img, div.mv-vtile > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border-radius: 0; object-fit: cover; }
+.mv-vtile-play { position: relative; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .94); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(30, 16, 60, .28); transition: transform .15s ease; }
+.mv-vtile:hover .mv-vtile-play { transform: scale(1.06); }
+.mv-vtile-play svg { width: 22px; height: 22px; margin-left: 3px; fill: #8d37e2; }
+.mv-vtile-time { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: #1e1b2e; font-size: .7rem; font-weight: 600; }
+.mv-vtile--wait, .mv-vtile--off { padding: 14px; cursor: default; }
+.mv-vtile--off { background: #f4f1f8; color: #6b6880; font-weight: 500; }
+.mv-vtile small { display: block; font-size: .7rem; font-weight: 500; color: #6b6880; }
+.mv-vtile-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #dccbf5; border-top-color: #8d37e2; animation: mv-rot .8s linear infinite; }
+.mv-vtile-bar { width: 78%; height: 6px; border-radius: 999px; background: #dccbf5; overflow: hidden; }
+.mv-vtile-bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8d37e2, #6e1bb0); transition: width .2s ease; }
+.mv-vtile-cancel { border: 1px solid rgba(141, 55, 226, .3); background: #fff; color: #6e1bb0; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
+.mv-vtile-cancel:hover { border-color: #8d37e2; }
+@keyframes mv-rot { to { transform: rotate(360deg); } }
+@media (max-width: 576px) {
+.mv-top { padding-left: 12px; padding-right: 12px; }
+.mv-stage { padding-left: 0; padding-right: 0; }
+.mv-img, .mv-video { border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+.mv-img, .mv-img.mv-anim, .mv-bg.mv-anim, .mv-btn, .mv-vtile-play, .mv-vtile-bar span { transition: none; }
+.mv-spin, .mv-vtile-spin { animation-duration: 2s; }
+}
+</style>
+<div class="mv" id="mediaViewer" role="dialog" aria-modal="true" aria-label="Media viewer" hidden>
+<div class="mv-bg"></div>
+<div class="mv-stage" id="mvStage">
+<img class="mv-img" id="mvImg" alt="" draggable="false">
+<div class="mv-video" id="mvVideo" hidden></div>
+<div class="mv-spin" id="mvSpin" hidden></div>
+<p class="mv-fail" id="mvFail" hidden></p>
+</div>
+<div class="mv-top">
+<p class="mv-caption" id="mvCaption"></p>
+<div class="mv-tools">
+<button type="button" class="mv-btn mv-zoom" id="mvZoom" aria-label="Zoom in">
+<svg class="mv-in" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+<svg class="mv-out" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg>
+</button>
+<a class="mv-btn" id="mvDownload" href="#" download aria-label="Download image">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+</a>
+<button type="button" class="mv-btn mv-close" id="mvClose" aria-label="Close">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+</div>
+</div>
+<div class="mv-nav" id="mvNav" hidden>
+<button type="button" class="mv-btn" id="mvPrev" aria-label="Previous">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+</button>
+<span class="mv-count" id="mvCount" aria-live="polite"></span>
+<button type="button" class="mv-btn" id="mvNext" aria-label="Next">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+</div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- SANDBOX MOCK BACKEND (REMOVE THIS ENTIRE <script> WHEN DEPLOYING)     -->
+<!-- ===================================================================== -->
+<script>
+(function() {
+"use strict";
+
+// Guard history.replaceState / pushState in sandboxed iframes or file:// URLs
+const origReplaceState = history.replaceState.bind(history);
+const origPushState = history.pushState.bind(history);
+history.replaceState = function(...args) { try { return origReplaceState(...args); } catch (e) {} };
+history.pushState = function(...args) { try { return origPushState(...args); } catch (e) {} };
+
+const ME = { id: 3, name: 'Oluwafemi' };
+const ONLINE = ['Oluwafemi', 'Chidi', 'Amina'];
+
+function minsAgo(m) { return new Date(Date.now() - m * 60000).toISOString(); }
+function hoursAgo(h) { return new Date(Date.now() - h * 3600000).toISOString(); }
+
+// Generate a clean inline SVG receipt image for testing the Media Viewer lightbox
+function makeReceiptDataUrl(ref, amount, bank) {
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="680" viewBox="0 0 520 680">
+  <rect width="520" height="680" rx="24" fill="#faf8ff"/>
+  <rect x="28" y="28" width="464" height="624" rx="18" fill="#ffffff" stroke="#ebe6f3" stroke-width="2"/>
+  <rect x="28" y="28" width="464" height="110" rx="18" fill="#8d37e2"/>
+  <text x="260" y="76" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="22" font-weight="700">Transfer Receipt</text>
+  <text x="260" y="108" text-anchor="middle" fill="#e9d5ff" font-family="sans-serif" font-size="14">${bank}</text>
+  <text x="260" y="205" text-anchor="middle" fill="#1e1b2e" font-family="sans-serif" font-size="40" font-weight="800">${amount}</text>
+  <rect x="195" y="224" width="130" height="30" rx="15" fill="#dcfce7"/>
+  <text x="260" y="244" text-anchor="middle" fill="#15803d" font-family="sans-serif" font-size="14" font-weight="700">Successful</text>
+  <line x1="64" y1="290" x2="456" y2="290" stroke="#ebe6f3" stroke-dasharray="6 6" stroke-width="2"/>
+  <text x="64" y="340" fill="#6b6880" font-family="sans-serif" font-size="15">Reference</text>
+  <text x="456" y="340" text-anchor="end" fill="#1e1b2e" font-family="monospace" font-size="15" font-weight="700">${ref}</text>
+  <text x="64" y="388" fill="#6b6880" font-family="sans-serif" font-size="15">Beneficiary</text>
+  <text x="456" y="388" text-anchor="end" fill="#1e1b2e" font-family="sans-serif" font-size="15" font-weight="600">Ultimate Tech App</text>
+  <text x="64" y="436" fill="#6b6880" font-family="sans-serif" font-size="15">Channel</text>
+  <text x="456" y="436" text-anchor="end" fill="#1e1b2e" font-family="sans-serif" font-size="15" font-weight="600">Instant Transfer</text>
+  <text x="64" y="484" fill="#6b6880" font-family="sans-serif" font-size="15">Status</text>
+  <text x="456" y="484" text-anchor="end" fill="#15803d" font-family="sans-serif" font-size="15" font-weight="700">Debited from sender</text>
+  <rect x="64" y="540" width="392" height="72" rx="12" fill="#f6f4fa"/>
+  <text x="260" y="572" text-anchor="middle" fill="#6b6880" font-family="sans-serif" font-size="13">Sample receipt generated by Sandbox</text>
+  <text x="260" y="594" text-anchor="middle" fill="#8d37e2" font-family="sans-serif" font-size="13" font-weight="600">Click to zoom · Pinch or scroll</text>
+</svg>`;
+return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+let db = null;
+let nextChatId = 1005;
+let nextMsgId = 5000;
+let editSeq = 1;
+
+function seedDb() {
+nextChatId = 1005;
+nextMsgId = 5000;
+editSeq = 1;
+db = {
+chats: [
+{
+id: 970,
+status: 'waiting',
+agent_id: null,
+agent: null,
+customer: 'Tunde Adeyemi',
+username: 'tunde_dev',
+email: 'tunde.adeyemi@gmail.com',
+started: minsAgo(6),
+waiting_since: minsAgo(6),
+unread: true,
+messages: [
+{ id: 4001, sender: 'customer', body: 'Hello, I just made a bank transfer of ₦15,000 about 10 minutes ago and it hasn\'t reflected in my wallet yet.', at: minsAgo(6) },
+{ id: 4002, sender: 'customer', body: 'Here is my transfer receipt. Ref is TRX-994821A.', image: makeReceiptDataUrl('TRX-994821A', '₦15,000', 'GTBank Mobile'), at: minsAgo(5) },
+],
+card: {
+name: 'Tunde Adeyemi',
+username: 'tunde_dev',
+email: 'tunde.adeyemi@gmail.com',
+mobile: '+234 803 442 1190',
+joined: '14 Mar 2025',
+balance: '₦2,450',
+deposited: '₦84,500',
+banned: false,
+deposits: [
+{ amount: '₦15,000', method: 'Monnify', status: 'Pending', trx: 'TRX-994821A', date: 'Today, 14:22' },
+{ amount: '₦20,000', method: 'Paystack', status: 'Successful', trx: 'TRX-881204C', date: '28 Nov' },
+{ amount: '₦10,000', method: 'Monnify', status: 'Successful', trx: 'TRX-774109B', date: '19 Nov' },
+],
+orders: [
+{ id: 4821, amount: '₦4,500', status: 'Paid', items: 2, date: '29 Nov', itemList: [['USA Netflix Shared (1 mo)', '₦2,500'], ['Canva Pro Invite', '₦2,000']] },
+],
+numbers: [
+{ service: 'WhatsApp (USA)', price: '₦1,850', state: 'Code received', number: '+1 415 890 2231', date: '28 Nov' },
+],
+},
+},
+{
+id: 971,
+status: 'waiting',
+agent_id: null,
+agent: null,
+customer: 'Zainab Bello',
+username: 'zainab_b',
+email: 'zainab.bello@yahoo.com',
+started: minsAgo(2),
+waiting_since: minsAgo(2),
+unread: true,
+messages: [
+{ id: 4010, sender: 'customer', body: 'Hi! I bought a UK Telegram number (+44 7700 900412) but the OTP code never came through. Will I be refunded automatically?', at: minsAgo(2) },
+],
+card: {
+name: 'Zainab Bello',
+username: 'zainab_b',
+email: 'zainab.bello@yahoo.com',
+mobile: '+234 809 118 7734',
+joined: '02 Aug 2025',
+balance: '₦6,120',
+deposited: '₦32,000',
+banned: false,
+deposits: [
+{ amount: '₦10,000', method: 'Paystack', status: 'Successful', trx: 'TRX-992100Z', date: 'Yesterday' },
+],
+orders: [],
+numbers: [
+{ service: 'Telegram (UK)', price: '₦2,100', state: 'Expired', number: '+44 7700 900412', date: 'Today, 14:26' },
+{ service: 'Google Voice (USA)', price: '₦1,600', state: 'Code received', number: '+1 213 555 0198', date: '25 Nov' },
+],
+},
+},
+{
+id: 968,
+status: 'active',
+agent_id: ME.id,
+agent: ME.name,
+customer: 'Emeka Okafor',
+username: 'emeka_ok',
+email: 'emeka.okafor@outlook.com',
+started: minsAgo(28),
+waiting_since: minsAgo(28),
+unread: true,
+messages: [
+{ id: 3980, sender: 'customer', body: 'Good afternoon, my marketplace order #4815 says Paid but I can\'t see the login details in my dashboard.', at: minsAgo(28) },
+{ id: 3981, sender: 'system', body: 'Oluwafemi picked up the chat.', at: minsAgo(25) },
+{ id: 3982, sender: 'agent', agent_id: ME.id, agent: ME.name, body: 'Hi Emeka! Let me check order #4815 for you right now.', at: minsAgo(24) },
+{ id: 3983, sender: 'customer', body: 'Thank you! I refreshed twice and still nothing under Orders.', at: minsAgo(1) },
+],
+card: {
+name: 'Emeka Okafor',
+username: 'emeka_ok',
+email: 'emeka.okafor@outlook.com',
+mobile: '+234 812 665 3001',
+joined: '11 Jan 2025',
+balance: '₦12,800',
+deposited: '₦145,000',
+banned: false,
+deposits: [
+{ amount: '₦25,000', method: 'Monnify', status: 'Successful', trx: 'TRX-989001E', date: 'Today, 13:40' },
+],
+orders: [
+{ id: 4815, amount: '₦8,500', status: 'Paid', items: 1, date: 'Today, 13:55', itemList: [['ChatGPT Plus Shared Account', '₦8,500']] },
+{ id: 4790, amount: '₦3,200', status: 'Paid', items: 1, date: '20 Nov', itemList: [['NordVPN 1-Year Key', '₦3,200']] },
+],
+numbers: [
+{ service: 'WhatsApp (UK)', price: '₦2,400', state: 'Code received', number: '+44 7911 123456', date: '18 Nov' },
+],
+},
+},
+{
+id: 960,
+status: 'closed',
+agent_id: ME.id,
+agent: ME.name,
+customer: 'Grace Mensah',
+username: 'gracem',
+email: 'grace.mensah@gmail.com',
+started: hoursAgo(5),
+waiting_since: hoursAgo(5),
+unread: false,
+messages: [
+{ id: 3901, sender: 'customer', body: 'Hello, how do I verify my email address?', at: hoursAgo(5) },
+{ id: 3902, sender: 'system', body: 'Oluwafemi picked up the chat.', at: hoursAgo(5) },
+{ id: 3903, sender: 'agent', agent_id: ME.id, agent: ME.name, body: 'Hi Grace! Go to Account Settings → Security and tap "Resend verification link". Check your spam folder too.', at: hoursAgo(5) },
+{ id: 3904, sender: 'customer', body: 'Found it in spam, verified now. Thanks a lot!', at: hoursAgo(4) },
+{ id: 3905, sender: 'system', body: 'Oluwafemi ended the chat.', at: hoursAgo(4) },
+],
+card: {
+name: 'Grace Mensah',
+username: 'gracem',
+email: 'grace.mensah@gmail.com',
+mobile: '+233 24 555 8821',
+joined: '09 Oct 2025',
+balance: '₦4,000',
+deposited: '₦14,000',
+banned: false,
+deposits: [
+{ amount: '₦14,000', method: 'Paystack', status: 'Successful', trx: 'TRX-941022G', date: '26 Nov' },
+],
+orders: [],
+numbers: [],
+},
+},
+],
+};
+}
+
+seedDb();
+
+function jsonResponse(body, status = 200) {
+return Promise.resolve(new Response(JSON.stringify(body), {
+status,
+headers: { 'Content-Type': 'application/json' },
+}));
+}
+
+function summarizeChat(c) {
+const last = c.messages[c.messages.length - 1] || { body: '', at: c.started, sender: 'customer' };
+const preview = last.body || (last.image ? '[Image]' : (last.video ? '[Video]' : ''));
+return {
+id: c.id,
+customer: c.customer,
+status: c.status,
+agent_id: c.agent_id,
+agent: c.agent,
+at: last.at,
+waiting_since: c.waiting_since,
+from: last.sender,
+preview,
+unread: !!c.unread,
+};
+}
+
+function handleSync(url) {
+const tab = url.searchParams.get('tab') || 'waiting';
+const after = parseInt(url.searchParams.get('after') || '0', 10) || 0;
+const editAfter = parseInt(url.searchParams.get('edit_after') || '0', 10) || 0;
+const chatId = parseInt(url.searchParams.get('chat') || '0', 10) || 0;
+const q = (url.searchParams.get('q') || '').trim().toLowerCase();
+
+const waitingChats = db.chats.filter(c => c.status === 'waiting');
+const mineChats = db.chats.filter(c => c.status === 'active' && c.agent_id === ME.id);
+const closedChats = db.chats.filter(c => c.status === 'closed');
+
+let list = tab === 'waiting' ? waitingChats : (tab === 'mine' ? mineChats : closedChats);
+if (tab === 'closed' && q) {
+list = list.filter(c =>
+c.customer.toLowerCase().includes(q) ||
+c.username.toLowerCase().includes(q) ||
+c.email.toLowerCase().includes(q)
+);
+}
+
+let current = null;
+if (chatId) {
+const c = db.chats.find(x => x.id === chatId);
+if (c) {
+c.unread = false;
+const newMsgs = c.messages.filter(m => m.id > after);
+const edits = c.messages.filter(m => m._editSeq && m._editSeq > editAfter);
+current = {
+id: c.id,
+customer: c.customer,
+status: c.status,
+agent_id: c.agent_id,
+agent: c.agent,
+started: c.started,
+messages: newMsgs,
+edits,
+edit_cursor: editSeq,
+card: after === 0 ? c.card : null,
+};
+}
+}
+
+const mine_unread = mineChats.map(c => {
+const last = c.messages[c.messages.length - 1];
+return { id: c.id, customer: c.customer, last: last ? last.id : 0 };
+});
+
+return jsonResponse({
+me: ME,
+online: ONLINE,
+counts: { waiting: waitingChats.length, mine: mineChats.length, closed: closedChats.length },
+chats: list.map(summarizeChat),
+mine_unread,
+current,
+});
+}
+
+function handleLookup(chatId, q) {
+const c = db.chats.find(x => x.id === chatId);
+if (!c || !c.card) return jsonResponse({ results: [], capped: false });
+const needle = q.trim().toLowerCase().replace(/^#/, '');
+const results = [];
+
+(c.card.deposits || []).forEach(d => {
+if (
+d.trx.toLowerCase().includes(needle) ||
+d.amount.toLowerCase().includes(needle) ||
+d.method.toLowerCase().includes(needle) ||
+d.status.toLowerCase().includes(needle)
+) {
+results.push({
+kind: 'Deposit',
+status: d.status,
+title: d.amount + ' via ' + d.method,
+facts: [['Reference', d.trx], ['Date', d.date], ['Status', d.status]],
+reply: d.status === 'Pending'
+? `I checked your ${d.amount} ${d.method} deposit (${d.trx}). It is currently Pending confirmation from the payment gateway — once confirmed, your wallet will be credited automatically.`
+: `Your ${d.amount} ${d.method} deposit (${d.trx}) was marked ${d.status} on ${d.date}.`,
+});
+}
+});
+
+(c.card.orders || []).forEach(o => {
+if (
+String(o.id).includes(needle) ||
+o.amount.toLowerCase().includes(needle) ||
+o.status.toLowerCase().includes(needle)
+) {
+results.push({
+kind: 'Marketplace Order',
+status: o.status,
+title: 'Order #' + o.id + ' · ' + o.amount,
+facts: [['Items', o.items + ' item' + (o.items === 1 ? '' : 's')], ['Date', o.date]],
+items: o.itemList || [],
+reply: `I checked Order #${o.id} (${o.amount}, placed ${o.date}). The status is ${o.status}. Let me re-deliver your item details right away.`,
+});
+}
+});
+
+(c.card.numbers || []).forEach(n => {
+if (
+(n.number || '').toLowerCase().includes(needle) ||
+n.service.toLowerCase().includes(needle) ||
+n.price.toLowerCase().includes(needle) ||
+n.state.toLowerCase().includes(needle)
+) {
+results.push({
+kind: 'Virtual Number',
+status: n.state,
+title: n.service + ' · ' + n.number,
+facts: [['Price', n.price], ['Date', n.date], ['State', n.state]],
+reply: n.state === 'Expired'
+? `I checked your ${n.service} number (${n.number}). Since it expired without receiving an OTP code, the ${n.price} charge is automatically refunded to your wallet.`
+: `Your ${n.service} number (${n.number}) from ${n.date} has status: ${n.state}.`,
+});
+}
+});
+
+return jsonResponse({ results: results.slice(0, 8), capped: results.length > 8 });
+}
+
+const realFetch = window.fetch.bind(window);
+window.fetch = async function(input, init) {
+const rawUrl = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+if (!rawUrl.includes('/support-desk/')) return realFetch(input, init);
+
+const url = new URL(rawUrl, window.location.origin);
+const path = url.pathname;
+const method = (init && init.method ? init.method : 'GET').toUpperCase();
+
+// Tiny realistic latency
+await new Promise(r => setTimeout(r, 90));
+
+if (path.endsWith('/support-desk/sync')) return handleSync(url);
+
+const lookupMatch = path.match(/\/support-desk\/chat\/(\d+)\/lookup$/);
+if (lookupMatch) return handleLookup(Number(lookupMatch[1]), url.searchParams.get('q') || '');
+
+const actionMatch = path.match(/\/support-desk\/chat\/(\d+)\/(claim|release|close|send)$/);
+if (actionMatch && method === 'POST') {
+const chatId = Number(actionMatch[1]);
+const act = actionMatch[2];
+const c = db.chats.find(x => x.id === chatId);
+if (!c) return jsonResponse({ message: 'Chat not found.' }, 404);
+
+if (act === 'claim') {
+c.status = 'active';
+c.agent_id = ME.id;
+c.agent = ME.name;
+c.unread = false;
+c.messages.push({ id: ++nextMsgId, sender: 'system', body: ME.name + ' picked up the chat.', at: new Date().toISOString() });
+return jsonResponse({ ok: true });
+}
+if (act === 'release') {
+c.status = 'waiting';
+c.agent_id = null;
+c.agent = null;
+c.waiting_since = new Date().toISOString();
+c.messages.push({ id: ++nextMsgId, sender: 'system', body: ME.name + ' handed the chat back.', at: new Date().toISOString() });
+return jsonResponse({ ok: true });
+}
+if (act === 'close') {
+c.status = 'closed';
+c.messages.push({ id: ++nextMsgId, sender: 'system', body: ME.name + ' ended the chat.', at: new Date().toISOString() });
+return jsonResponse({ ok: true });
+}
+if (act === 'send') {
+const fd = init.body;
+const text = fd && typeof fd.get === 'function' ? (fd.get('body') || '').toString().trim() : '';
+const file = fd && typeof fd.get === 'function' ? fd.get('image') : null;
+if (c.status === 'waiting') {
+c.status = 'active';
+c.agent_id = ME.id;
+c.agent = ME.name;
+c.messages.push({ id: ++nextMsgId, sender: 'system', body: ME.name + ' picked up the chat.', at: new Date().toISOString() });
+}
+const msg = {
+id: ++nextMsgId,
+sender: 'agent',
+agent_id: ME.id,
+agent: ME.name,
+body: text || null,
+image: file && file.size ? URL.createObjectURL(file) : null,
+at: new Date().toISOString(),
+};
+c.messages.push(msg);
+return jsonResponse({ message: msg });
+}
+}
+
+const editMatch = path.match(/\/support-desk\/message\/(\d+)\/edit$/);
+if (editMatch && method === 'POST') {
+const msgId = Number(editMatch[1]);
+const fd = init.body;
+const text = fd && typeof fd.get === 'function' ? (fd.get('body') || '').toString().trim() : '';
+for (const c of db.chats) {
+const m = c.messages.find(x => x.id === msgId);
+if (m) {
+m.body = text;
+m.edited = true;
+m._editSeq = ++editSeq;
+return jsonResponse({ message: m });
+}
+}
+return jsonResponse({ message: 'Message not found.' }, 404);
+}
+
+return jsonResponse({ message: 'Mock endpoint not implemented: ' + path }, 404);
+};
+
+// Wire sandbox toolbar controls after DOM is ready
+window.addEventListener('DOMContentLoaded', () => {
+const logoutForm = document.getElementById('logoutForm');
+if (logoutForm) {
+logoutForm.addEventListener('submit', (e) => {
+if (logoutForm.dataset.confirmed || !document.querySelector('[data-count="mine"]') || document.querySelector('[data-count="mine"]').textContent === '0') {
+e.preventDefault();
+document.getElementById('signedOut').hidden = false;
+}
+});
+}
+const relogin = document.getElementById('sbRelogin');
+if (relogin) relogin.addEventListener('click', () => {
+document.getElementById('signedOut').hidden = true;
+window.location.reload();
+});
+
+const samples = [
+{ name: 'Ibrahim Musa', user: 'ibrahim_m', email: 'ibrahim.musa@gmail.com', msg: 'Hello support, I sent ₦5,000 via OPay and got debited but my wallet balance is still ₦0.' },
+{ name: 'Chidinma Eze', user: 'chidinma_e', email: 'chidinma.eze@gmail.com', msg: 'Please help, my USA WhatsApp number says banned when I try to register.' },
+{ name: 'Samuel Boateng', user: 'sam_boateng', email: 's.boateng@icloud.com', msg: 'Can I upgrade my Canva Pro invite on order #4829?' },
+];
+let sampleIdx = 0;
+
+document.getElementById('sbNewChat').addEventListener('click', () => {
+const s = samples[sampleIdx++ % samples.length];
+const id = ++nextChatId;
+const ref = 'TRX-' + Math.floor(100000 + Math.random() * 899999) + 'N';
+db.chats.unshift({
+id,
+status: 'waiting',
+agent_id: null,
+agent: null,
+customer: s.name,
+username: s.user,
+email: s.email,
+started: new Date().toISOString(),
+waiting_since: new Date().toISOString(),
+unread: true,
+messages: [{ id: ++nextMsgId, sender: 'customer', body: s.msg, at: new Date().toISOString() }],
+card: {
+name: s.name, username: s.user, email: s.email, mobile: '+234 805 000 ' + (1000 + (id % 8999)),
+joined: 'Today', balance: '₦0', deposited: '₦5,000', banned: false,
+deposits: [{ amount: '₦5,000', method: 'OPay', status: 'Pending', trx: ref, date: 'Just now' }],
+orders: [], numbers: [],
+},
+});
+// Trigger an immediate sync by clicking the active tab
+const activeTab = document.querySelector('.tab.is-active');
+if (activeTab) activeTab.click();
+});
+
+const replies = [
+'Thanks for checking! How long will it take to reflect?',
+'Okay I just refreshed my dashboard and I still see the same thing.',
+'Awesome, thank you so much for the quick help!',
+'Can you also check my previous deposit just to be sure?',
+];
+let replyIdx = 0;
+
+document.getElementById('sbReply').addEventListener('click', () => {
+const currentBtn = document.querySelector('.item.is-current');
+const currentId = currentBtn ? Number(currentBtn.dataset.id) : null;
+const target = db.chats.find(c => c.id === currentId) || db.chats.find(c => c.status === 'active') || db.chats[0];
+if (!target || target.status === 'closed') return;
+target.messages.push({
+id: ++nextMsgId,
+sender: 'customer',
+body: replies[replyIdx++ % replies.length],
+at: new Date().toISOString(),
+});
+target.unread = true;
+});
+
+document.getElementById('sbReset').addEventListener('click', () => {
+seedDb();
+const waitingTab = document.querySelector('.tab[data-tab="waiting"]');
+if (waitingTab) waitingTab.click();
+});
+
+const sbBar = document.getElementById('sbBar');
+const sbToggle = document.getElementById('sbToggle');
+sbToggle.addEventListener('click', () => {
+const collapsed = sbBar.classList.toggle('is-collapsed');
+sbToggle.innerHTML = collapsed ? '<i class="fa-solid fa-flask"></i>' : '<i class="fa-solid fa-chevron-left"></i>';
+});
+});
+})();
+</script>
+<!-- ===================================================================== -->
+<!-- END SANDBOX MOCK BACKEND                                              -->
+<!-- ===================================================================== -->
+
+<script>
+(function() {
+"use strict";
+if (window.ChatMedia) return;
+const TUS_SRC = "https:\/\/ultimatetechapp.com\/assets\/global\/js\/tus.min.js";
+const MAX_MB = 100;
+const MAX_SECONDS = 120;
+const TOO_LONG = "Videos can be up to 2 minutes long. Trim it or send a shorter clip.";
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm|3gp|3gpp|mkv|avi|mpe?g)$/i;
+const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>';
+let tusLoader = null;
+function isVideo(file) {
+return !!file && ((file.type || '').indexOf('video/') === 0 || VIDEO_EXT.test(file.name || ''));
+}
+function videoProblem(file) {
+if (!file.size) return 'That video file is empty.';
+if (file.size > MAX_MB * 1024 * 1024) return 'Videos can be up to ' + MAX_MB + ' MB. Trim it or send a shorter clip.';
+return null;
+}
+function sizeLabel(bytes) {
+return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+function duration(seconds) {
+seconds = Math.max(0, Math.floor(seconds || 0));
+const minutes = Math.floor(seconds / 60), rest = seconds % 60;
+return minutes + ':' + (rest < 10 ? '0' : '') + rest;
+}
+function videoTile(video, options) {
+options = options || {};
+const ratio = video.width && video.height ? Math.min(16 / 9, Math.max(9 / 16, video.width / video.height)) : 16 / 10;
+const ready = video.status === 'ready' && !!video.play;
+const tile = document.createElement(ready ? 'a' : 'div');
+tile.className = 'mv-vtile' + (ready ? '' : (video.status === 'failed' || video.status === 'expired' ? ' mv-vtile--off' : ' mv-vtile--wait'));
+tile.style.aspectRatio = String(ratio);
+tile.style.width = ratio >= 1 ? '220px' : Math.round(240 * ratio) + 'px';
+if (ready) {
+tile.href = '#';
+tile.setAttribute('role', 'button');
+tile.setAttribute('data-mv', '');
+tile.setAttribute('data-mv-type', 'video');
+tile.setAttribute('data-mv-play', video.play);
+if (video.width && video.height) {
+tile.setAttribute('data-mv-w', video.width);
+tile.setAttribute('data-mv-h', video.height);
+}
+if (options.caption) tile.setAttribute('data-mv-caption', options.caption);
+tile.setAttribute('aria-label', 'Play video' + (video.length ? ' (' + duration(video.length) + ')' : ''));
+if (video.thumb) {
+const img = document.createElement('img');
+img.alt = '';
+img.addEventListener('error', () => img.remove());
+if (options.onLoad) img.addEventListener('load', options.onLoad);
+img.src = video.thumb;
+tile.appendChild(img);
+}
+const play = document.createElement('span');
+play.className = 'mv-vtile-play';
+play.innerHTML = PLAY_ICON;
+tile.appendChild(play);
+if (video.length) {
+const time = document.createElement('span');
+time.className = 'mv-vtile-time';
+time.textContent = duration(video.length);
+tile.appendChild(time);
+}
+return tile;
+}
+if (video.status === 'uploading') {
+const bar = document.createElement('div');
+bar.className = 'mv-vtile-bar';
+bar.appendChild(document.createElement('span'));
+const label = document.createElement('span');
+label.className = 'mv-vtile-label';
+label.textContent = 'Preparing video…';
+const cancel = document.createElement('button');
+cancel.type = 'button';
+cancel.className = 'mv-vtile-cancel';
+cancel.textContent = 'Cancel';
+tile.append(bar, label, cancel);
+return tile;
+}
+if (video.status === 'processing') {
+const spin = document.createElement('span');
+spin.className = 'mv-vtile-spin';
+const label = document.createElement('span');
+label.textContent = 'Processing video…';
+const hint = document.createElement('small');
+hint.textContent = 'It will play here in a moment.';
+label.appendChild(hint);
+tile.append(spin, label);
+return tile;
+}
+tile.textContent = video.status === 'expired'
+? 'This video is no longer available. Chat videos are kept for 60 days.'
+: 'This video couldn\'t be processed.';
+return tile;
+}
+function videoSeconds(file) {
+return new Promise((resolve) => {
+const video = document.createElement('video');
+const url = URL.createObjectURL(file);
+let finished = false;
+const done = (seconds) => {
+if (finished) return;
+finished = true;
+clearTimeout(timer);
+video.removeAttribute('src');
+video.load();
+URL.revokeObjectURL(url);
+resolve(seconds);
+};
+const timer = setTimeout(() => done(null), 8000);
+video.preload = 'metadata';
+video.muted = true;
+video.addEventListener('error', () => done(null));
+video.addEventListener('durationchange', () => { if (isFinite(video.duration) && video.duration > 0) done(video.duration); });
+video.addEventListener('loadedmetadata', () => { if (!isFinite(video.duration)) video.currentTime = 1e7; });
+video.src = url;
+});
+}
+function loadTus() {
+if (window.tus) return Promise.resolve(window.tus);
+if (!tusLoader) {
+tusLoader = new Promise((resolve, reject) => {
+const script = document.createElement('script');
+script.src = TUS_SRC;
+script.async = true;
+script.onload = () => (window.tus ? resolve(window.tus) : reject(new Error('missing')));
+script.onerror = () => { tusLoader = null; reject(new Error('load')); };
+document.head.appendChild(script);
+});
+}
+return tusLoader;
+}
+class UploadError extends Error {
+constructor(message, status) {
+super(message);
+this.status = status || 0;
+}
+}
+async function postJson(url, data, csrf) {
+let res;
+try {
+res = await fetch(url, {
+method: 'POST',
+credentials: 'same-origin',
+headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf },
+body: JSON.stringify(data),
+});
+} catch (e) {
+throw new UploadError('The video wasn\'t sent. Check your connection and try again.');
+}
+if (res.status === 401 || res.status === 419) throw new UploadError('signed out', res.status);
+const json = await res.json().catch(() => ({}));
+if (!res.ok) {
+const fieldError = json.errors ? Object.values(json.errors)[0] : null;
+let message = (fieldError && fieldError[0]) || json.message || '';
+if (res.status === 429) message = 'You\'re sending videos quickly. Wait a minute, then try again.';
+if (!message || message === 'Server Error') message = 'The video wasn\'t sent. Try again.';
+throw new UploadError(message, res.status);
+}
+return json;
+}
+function upload(options) {
+const state = { cancelled: false, upload: null };
+let stop;
+const cancelled = new Promise((resolve, reject) => { stop = reject; });
+const flow = (async () => {
+try {
+await loadTus();
+} catch (e) {
+throw new UploadError('The video uploader couldn\'t load. Check your connection and try again.');
+}
+const length = await videoSeconds(options.file);
+const seconds = length === null ? null : Math.round(length);
+if (seconds !== null && seconds > MAX_SECONDS) throw new UploadError(TOO_LONG);
+if (state.cancelled) throw new UploadError('cancelled');
+const ticket = await postJson(options.startUrl, { size: options.file.size, seconds }, options.csrf);
+if (state.cancelled) throw new UploadError('cancelled');
+await new Promise((resolve, reject) => {
+state.upload = new window.tus.Upload(options.file, {
+endpoint: ticket.endpoint,
+headers: ticket.headers,
+metadata: { filetype: options.file.type || 'video/mp4', title: ticket.title },
+retryDelays: [0, 3000, 5000, 10000, 20000, 60000],
+storeFingerprintForResuming: false,
+onShouldRetry: (error) => {
+const status = error.originalResponse ? error.originalResponse.getStatus() : 0;
+return !(status >= 400 && status < 500) || status === 409 || status === 423;
+},
+onProgress: (sent, total) => { if (options.onProgress) options.onProgress(total ? sent / total : 0); },
+onSuccess: resolve,
+onError: () => reject(new UploadError('The video upload stopped. Check your connection and try again.')),
+});
+state.upload.start();
+});
+if (state.cancelled) throw new UploadError('cancelled');
+if (options.onFinishing) options.onFinishing();
+return postJson(options.completeUrl, { token: ticket.token, body: options.body || '' }, options.csrf);
+})();
+flow.catch(() => {});
+return {
+promise: Promise.race([flow, cancelled]),
+cancel() {
+if (state.cancelled) return;
+state.cancelled = true;
+stop(new UploadError('cancelled'));
+if (state.upload) state.upload.abort(true).catch(() => {});
+},
+};
+}
+window.ChatMedia = { isVideo, videoProblem, sizeLabel, duration, videoTile, upload, maxVideoMb: MAX_MB };
+})();
+(function() {
+"use strict";
+const root = document.getElementById('mediaViewer');
+if (!root || root.dataset.ready) return;
+root.dataset.ready = '1';
+const byId = (id) => document.getElementById(id);
+const bg = root.querySelector('.mv-bg'), stage = byId('mvStage'), img = byId('mvImg'), videoBox = byId('mvVideo'), spin = byId('mvSpin'),
+fail = byId('mvFail'), caption = byId('mvCaption'), zoomBtn = byId('mvZoom'), download = byId('mvDownload'),
+closeBtn = byId('mvClose'), nav = byId('mvNav'), prevBtn = byId('mvPrev'), nextBtn = byId('mvNext'), count = byId('mvCount');
+const MAX_SCALE = 5;
+const IMAGE_FAIL = 'This image couldn\'t be loaded. Check your connection, then close and try again.';
+const VIDEO_FAIL = 'This video couldn\'t be loaded. Check your connection, then close and try again.';
+const pointers = new Map();
+let items = [], index = 0, opener = null, isOpen = false, pushed = false, token = 0;
+let spinTimer = null, animTimer = null, gesture = null, lastTap = null;
+let scale = 1, tx = 0, ty = 0;
+function render() {
+img.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + scale + ')';
+const zoomed = scale > 1.01;
+root.classList.toggle('mv-zoomed', zoomed);
+zoomBtn.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
+}
+function animate() {
+img.classList.add('mv-anim');
+bg.classList.add('mv-anim');
+clearTimeout(animTimer);
+animTimer = setTimeout(() => { img.classList.remove('mv-anim'); bg.classList.remove('mv-anim'); }, 260);
+}
+function stopAnimation() {
+clearTimeout(animTimer);
+img.classList.remove('mv-anim');
+bg.classList.remove('mv-anim');
+}
+function local(x, y) {
+const rect = stage.getBoundingClientRect();
+return { x: x - rect.left, y: y - rect.top };
+}
+function center() {
+return { x: img.offsetLeft + img.offsetWidth / 2, y: img.offsetTop + img.offsetHeight / 2 };
+}
+function clampAxis(offset, size, mid, view) {
+if (size <= view) return 0;
+return Math.min(size / 2 - mid, Math.max(view - mid - size / 2, offset));
+}
+function clampPan() {
+const mid = center();
+tx = clampAxis(tx, img.offsetWidth * scale, mid.x, stage.clientWidth);
+ty = clampAxis(ty, img.offsetHeight * scale, mid.y, stage.clientHeight);
+}
+function zoomAt(next, point) {
+next = Math.min(MAX_SCALE, Math.max(1, next));
+const mid = center();
+tx = point.x - mid.x - (point.x - mid.x - tx) * next / scale;
+ty = point.y - mid.y - (point.y - mid.y - ty) * next / scale;
+scale = next;
+if (scale <= 1.01) { scale = 1; tx = 0; ty = 0; } else clampPan();
+render();
+}
+function toggleZoom(point) {
+if (!img.classList.contains('mv-ready')) return;
+animate();
+if (scale > 1.01) { scale = 1; tx = 0; ty = 0; render(); return; }
+zoomAt(Math.min(4, Math.max(2.5, img.naturalWidth / Math.max(1, img.offsetWidth))), point || center());
+}
+function settle() {
+animate();
+bg.style.opacity = '';
+if (scale <= 1.01) { scale = 1; tx = 0; ty = 0; } else { scale = Math.min(scale, MAX_SCALE); clampPan(); }
+render();
+}
+function markReady(mine) {
+if (mine !== token) return;
+clearTimeout(spinTimer);
+spin.hidden = true;
+img.classList.add('mv-ready');
+}
+function clearVideo() {
+videoBox.textContent = '';
+videoBox.hidden = true;
+}
+function fitVideo(item) {
+const style = getComputedStyle(stage);
+const room = {
+w: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+h: stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+};
+const ratio = item.width && item.height ? item.width / item.height : 16 / 9;
+let width = room.w, height = room.w / ratio;
+if (height > room.h) { height = room.h; width = room.h * ratio; }
+videoBox.style.width = Math.max(1, Math.floor(width)) + 'px';
+videoBox.style.height = Math.max(1, Math.floor(height)) + 'px';
+}
+function showFailure(text) {
+clearTimeout(spinTimer);
+spin.hidden = true;
+img.hidden = true;
+clearVideo();
+fail.textContent = text;
+fail.hidden = false;
+}
+function showVideo(item, mine) {
+img.hidden = true;
+img.removeAttribute('src');
+videoBox.hidden = false;
+fitVideo(item);
+spin.hidden = false;
+fetch(item.play, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', cache: 'no-store' })
+.then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, data: data })))
+.then((result) => {
+if (mine !== token) return;
+if (!result.ok || !result.data.embed) {
+const message = result.data && result.data.message;
+return showFailure(message && message !== 'Server Error' ? message : VIDEO_FAIL);
+}
+if (result.data.width && result.data.height) {
+item.width = result.data.width;
+item.height = result.data.height;
+fitVideo(item);
+}
+const frame = document.createElement('iframe');
+frame.title = 'Video player';
+frame.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen';
+frame.allowFullscreen = true;
+frame.addEventListener('load', () => { if (mine === token) spin.hidden = true; });
+frame.src = result.data.embed;
+videoBox.appendChild(frame);
+})
+.catch(() => { if (mine === token) showFailure(VIDEO_FAIL); });
+}
+function show(next) {
+if (next < 0 || next >= items.length) return false;
+index = next;
+const item = items[index];
+const mine = ++token;
+stopAnimation();
+scale = 1; tx = 0; ty = 0;
+bg.style.opacity = '';
+render();
+clearTimeout(spinTimer);
+clearVideo();
+fail.hidden = true;
+spin.hidden = true;
+img.classList.remove('mv-ready');
+img.onload = null;
+img.onerror = null;
+caption.textContent = item.caption;
+nav.hidden = items.length < 2;
+count.textContent = (index + 1) + ' of ' + items.length;
+prevBtn.disabled = index === 0;
+nextBtn.disabled = index === items.length - 1;
+zoomBtn.hidden = item.type === 'video';
+download.hidden = item.type === 'video';
+if (item.type === 'video') {
+showVideo(item, mine);
+} else {
+img.hidden = false;
+img.alt = item.alt;
+spinTimer = setTimeout(() => { if (mine === token && !img.classList.contains('mv-ready')) spin.hidden = false; }, 150);
+img.onload = () => markReady(mine);
+img.onerror = () => { if (mine === token) showFailure(IMAGE_FAIL); };
+img.removeAttribute('src');
+img.src = item.src;
+if (img.complete && img.naturalWidth) markReady(mine);
+download.href = item.download;
+download.setAttribute('download', item.filename);
+}
+const focused = document.activeElement;
+if (focused && root.contains(focused) && (focused.disabled || focused.offsetParent === null)) (prevBtn.disabled ? nextBtn : prevBtn).focus();
+[items[index - 1], items[index + 1]].forEach((near) => { if (near && near.type === 'image') new Image().src = near.src; });
+return true;
+}
+function open(link) {
+const group = link.closest('[data-mv-group]') || document;
+const links = Array.from(group.querySelectorAll('a[data-mv]'));
+items = links.map((node) => {
+const label = node.getAttribute('data-mv-caption') || '';
+if (node.getAttribute('data-mv-type') === 'video') {
+return {
+type: 'video',
+play: node.getAttribute('data-mv-play'),
+width: parseInt(node.getAttribute('data-mv-w') || '0', 10),
+height: parseInt(node.getAttribute('data-mv-h') || '0', 10),
+caption: label,
+};
+}
+const src = node.getAttribute('href');
+const unsent = src.indexOf('blob:') === 0 || src.indexOf('data:') === 0;
+const thumb = node.querySelector('img');
+return {
+type: 'image',
+src: src,
+alt: (thumb && thumb.alt) || 'Image sent in chat',
+caption: label,
+download: unsent ? src : src + (src.indexOf('?') === -1 ? '?' : '&') + 'download=1',
+filename: unsent ? 'chat-image' : '',
+};
+});
+opener = link;
+isOpen = true;
+root.hidden = false;
+document.documentElement.classList.add('mv-lock');
+show(Math.max(0, links.indexOf(link)));
+if (!pushed) {
+try { history.pushState({ mediaViewer: true }, ''); pushed = true; } catch (e) {}
+}
+closeBtn.focus();
+}
+function close(fromHistory) {
+if (!isOpen) return;
+isOpen = false;
+token++;
+clearTimeout(spinTimer);
+pointers.clear();
+gesture = null;
+lastTap = null;
+root.hidden = true;
+root.classList.remove('mv-dragging', 'mv-zoomed');
+document.documentElement.classList.remove('mv-lock');
+img.removeAttribute('src');
+clearVideo();
+if (pushed) {
+pushed = false;
+if (!fromHistory) history.back();
+}
+if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+opener = null;
+}
+function closeFromStage() {
+const until = Date.now() + 500;
+const swallow = (event) => {
+window.removeEventListener('click', swallow, true);
+if (Date.now() < until) { event.preventDefault(); event.stopPropagation(); }
+};
+window.addEventListener('click', swallow, true);
+setTimeout(() => window.removeEventListener('click', swallow, true), 600);
+close(false);
+}
+function tap(g) {
+if (videoBox.contains(g.target)) return;
+const onImage = g.target === img;
+if (g.type === 'mouse') {
+if (onImage) toggleZoom(g.start); else closeFromStage();
+return;
+}
+if (!onImage) { closeFromStage(); return; }
+const now = Date.now();
+if (lastTap && now - lastTap.time < 320 && Math.hypot(g.start.x - lastTap.x, g.start.y - lastTap.y) < 40) {
+lastTap = null;
+toggleZoom(g.start);
+} else {
+lastTap = { time: now, x: g.start.x, y: g.start.y };
+}
+}
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+stage.addEventListener('pointerdown', (event) => {
+if (!isOpen || (event.pointerType === 'mouse' && event.button !== 0)) return;
+if (event.pointerType === 'mouse') event.preventDefault();
+try { stage.setPointerCapture(event.pointerId); } catch (e) {}
+const point = local(event.clientX, event.clientY);
+pointers.set(event.pointerId, point);
+stopAnimation();
+if (pointers.size === 1) {
+gesture = { mode: null, start: point, last: point, time: Date.now(), target: event.target, type: event.pointerType, moved: false, multi: false };
+} else if (pointers.size === 2 && gesture && img.classList.contains('mv-ready')) {
+const [a, b] = Array.from(pointers.values());
+gesture.mode = 'pinch';
+gesture.multi = true;
+gesture.moved = true;
+gesture.pinch = { dist: Math.max(1, distance(a, b)), mid: midpoint(a, b), scale: scale, tx: tx, ty: ty };
+bg.style.opacity = '';
+}
+});
+stage.addEventListener('pointermove', (event) => {
+if (!gesture || !pointers.has(event.pointerId)) return;
+const point = local(event.clientX, event.clientY);
+pointers.set(event.pointerId, point);
+if (gesture.mode === 'pinch') {
+if (pointers.size < 2) return;
+const [a, b] = Array.from(pointers.values());
+const pinch = gesture.pinch;
+const next = Math.min(MAX_SCALE, Math.max(.8, pinch.scale * distance(a, b) / pinch.dist));
+const mid = midpoint(a, b), origin = center();
+tx = mid.x - origin.x - (pinch.mid.x - origin.x - pinch.tx) * next / pinch.scale;
+ty = mid.y - origin.y - (pinch.mid.y - origin.y - pinch.ty) * next / pinch.scale;
+scale = next;
+render();
+return;
+}
+if (!gesture.moved) {
+const dx = point.x - gesture.start.x, dy = point.y - gesture.start.y;
+if (Math.hypot(dx, dy) <= 8) return;
+gesture.moved = true;
+if (scale > 1.01) gesture.mode = 'pan';
+else if (gesture.type === 'mouse') gesture.mode = 'none';
+else if (Math.abs(dx) > Math.abs(dy)) gesture.mode = items.length > 1 ? 'swipe-x' : 'none';
+else gesture.mode = 'swipe-y';
+if (gesture.mode === 'pan') root.classList.add('mv-dragging');
+}
+const dx = point.x - gesture.last.x, dy = point.y - gesture.last.y;
+gesture.last = point;
+if (gesture.mode === 'pan') {
+tx += dx; ty += dy;
+clampPan();
+render();
+} else if (gesture.mode === 'swipe-x') {
+tx += dx;
+render();
+} else if (gesture.mode === 'swipe-y') {
+ty += dy;
+bg.style.opacity = String(Math.max(.35, 1 - Math.abs(ty) / 400));
+render();
+}
+});
+function release(event) {
+if (!pointers.has(event.pointerId)) return;
+pointers.delete(event.pointerId);
+if (!gesture) return;
+if (gesture.mode === 'pinch' && pointers.size === 1) {
+gesture.mode = scale > 1.01 ? 'pan' : 'none';
+gesture.last = Array.from(pointers.values())[0];
+return;
+}
+if (pointers.size > 0) return;
+const g = gesture;
+gesture = null;
+root.classList.remove('mv-dragging');
+if (event.type === 'pointercancel') { settle(); return; }
+if (g.mode === 'swipe-x') {
+if (Math.abs(tx) > Math.min(80, stage.clientWidth * .18) && show(index + (tx < 0 ? 1 : -1))) return;
+settle();
+} else if (g.mode === 'swipe-y') {
+if (Math.abs(ty) > 110) closeFromStage(); else settle();
+} else if (g.multi) {
+settle();
+} else if (!g.moved && Date.now() - g.time < 500) {
+tap(g);
+}
+}
+stage.addEventListener('pointerup', release);
+stage.addEventListener('pointercancel', release);
+stage.addEventListener('wheel', (event) => {
+event.preventDefault();
+if (!isOpen || !img.classList.contains('mv-ready')) return;
+stopAnimation();
+zoomAt(scale * Math.exp(-event.deltaY * (event.deltaMode === 1 ? .05 : .0025)), local(event.clientX, event.clientY));
+}, { passive: false });
+zoomBtn.addEventListener('click', () => toggleZoom(null));
+closeBtn.addEventListener('click', () => close(false));
+prevBtn.addEventListener('click', () => show(index - 1));
+nextBtn.addEventListener('click', () => show(index + 1));
+document.addEventListener('click', (event) => {
+const link = event.target.closest ? event.target.closest('a[data-mv]') : null;
+if (!link) return;
+const isVideoTile = link.getAttribute('data-mv-type') === 'video';
+if (event.defaultPrevented || event.button !== 0 || (!isVideoTile && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))) return;
+event.preventDefault();
+open(link);
+});
+window.addEventListener('keydown', (event) => {
+if (!isOpen) return;
+const handled = () => { event.preventDefault(); event.stopPropagation(); };
+if (event.key === 'Escape') { handled(); close(false); }
+else if (event.key === 'ArrowLeft') { handled(); show(index - 1); }
+else if (event.key === 'ArrowRight') { handled(); show(index + 1); }
+else if (event.key === '+' || event.key === '=') { handled(); if (scale <= 1.01) toggleZoom(null); }
+else if (event.key === '-') { handled(); if (scale > 1.01) toggleZoom(null); }
+else if (event.key === 'Tab') {
+handled();
+const stops = Array.from(root.querySelectorAll('button, a[href]')).filter((node) => !node.disabled && node.offsetParent !== null);
+const at = stops.indexOf(document.activeElement);
+const next = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : (at === stops.length - 1 ? 0 : at + 1);
+if (stops[next]) stops[next].focus();
+} else {
+event.stopPropagation();
+}
+}, true);
+window.addEventListener('popstate', () => { if (isOpen) close(true); });
+window.addEventListener('resize', () => {
+if (!isOpen) return;
+if (items[index] && items[index].type === 'video') fitVideo(items[index]);
+else if (scale > 1.01) { clampPan(); render(); }
+});
+})();
+</script>
+<script>
+(function() {
+"use strict";
+const cfg = {"syncUrl":"https://ultimatetechapp.com/support-desk/sync","chatUrl":"https://ultimatetechapp.com/support-desk/chat","messageUrl":"https://ultimatetechapp.com/support-desk/message","video":true,"csrf":"sandbox-csrf-token","maxBody":2000,"meId":3,"siteName":"Ultimate Tech App","icon":""};
+const byId = (id) => document.getElementById(id);
+const els = {
+main: byId('main'), list: byId('list'), searchWrap: byId('searchWrap'), search: byId('search'),
+convoEmpty: byId('convoEmpty'), convoView: byId('convoView'), convoName: byId('convoName'), convoSub: byId('convoSub'),
+convoAvatar: byId('convoAvatar'), banner: byId('banner'), messages: byId('messages'), hint: byId('hint'),
+composer: byId('composer'), input: byId('input'), fileInput: byId('fileInput'), sendBtn: byId('sendBtn'),
+preview: byId('preview'), claimBtn: byId('claimBtn'), releaseBtn: byId('releaseBtn'),
+closeBtn: byId('closeBtn'), infoBtn: byId('infoBtn'), backBtn: byId('backBtn'), card: byId('card'),
+cardEmpty: byId('cardEmpty'), cardInner: byId('cardInner'), onlineList: byId('onlineList'),
+soundBtn: byId('soundBtn'), notifyBtn: byId('notifyBtn'), signedOut: byId('signedOut'),
+dialog: byId('dialog'), dialogIcon: byId('dialogIcon'), dialogTitle: byId('dialogTitle'), dialogText: byId('dialogText'),
+dialogOk: byId('dialogOk'), dialogCancel: byId('dialogCancel'), editingBar: byId('editingBar'),
+};
+const jsonHeaders = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+const seen = new Set();
+const store = new Map();
+const processingVideos = new Set();
+const media = window.ChatMedia;
+const state = {
+tab: 'waiting', chatId: null, chat: null, lastId: 0, search: '', timer: null, inFlight: false, again: false,
+failures: 0, stopped: false, sending: false, file: null, firstSync: true,
+knownWaiting: new Set(), mineLast: {}, waitingCount: 0, flash: null, editCursor: 0, editing: null, videoJob: null,
+};
+let soundOn = true;
+try { soundOn = localStorage.getItem('desk_sound') !== 'off'; } catch (e) {}
+let audio = null;
+function setSoundButton() {
+els.soundBtn.classList.toggle('is-on', soundOn);
+els.soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+els.soundBtn.innerHTML = soundOn ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
+els.soundBtn.title = soundOn ? 'Sound alerts on' : 'Sound alerts off';
+}
+function setNotifyButton() {
+const supported = 'Notification' in window;
+const granted = supported && Notification.permission === 'granted';
+els.notifyBtn.hidden = !supported;
+els.notifyBtn.classList.toggle('is-on', granted);
+els.notifyBtn.setAttribute('aria-pressed', granted ? 'true' : 'false');
+els.notifyBtn.title = granted ? 'Desktop notifications on' : (supported && Notification.permission === 'denied' ? 'Notifications are blocked in your browser settings' : 'Turn on desktop notifications');
+}
+function unlockAudio() {
+if (!audio) {
+const Ctx = window.AudioContext || window.webkitAudioContext;
+if (Ctx) audio = new Ctx();
+}
+if (audio && audio.state === 'suspended') audio.resume();
+}
+function chime() {
+if (!soundOn || !audio || audio.state !== 'running') return;
+const now = audio.currentTime;
+[[880, 0], [1320, 0.16]].forEach(([freq, offset]) => {
+const osc = audio.createOscillator();
+const gain = audio.createGain();
+osc.type = 'sine';
+osc.frequency.value = freq;
+gain.gain.setValueAtTime(0.0001, now + offset);
+gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.35);
+osc.connect(gain).connect(audio.destination);
+osc.start(now + offset);
+osc.stop(now + offset + 0.4);
+});
+}
+function desktopNotify(title, body, chatId) {
+if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+try {
+const note = new Notification(title, { body: body || '', tag: 'chat-' + chatId, icon: cfg.icon });
+note.onclick = () => { window.focus(); openChat(chatId); note.close(); };
+} catch (e) {}
+}
+function updateTitle() {
+const waiting = state.waitingCount;
+document.title = (waiting ? '(' + waiting + ') ' : '') + 'Support Desk · ' + cfg.siteName;
+}
+function initials(name) {
+return (name || '?').trim().charAt(0).toUpperCase() || '?';
+}
+function ago(iso) {
+if (!iso) return '';
+const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+if (seconds < 45) return 'now';
+if (seconds < 3600) return Math.round(seconds / 60) + 'm';
+if (seconds < 86400) return Math.round(seconds / 3600) + 'h';
+return Math.round(seconds / 86400) + 'd';
+}
+function formatTime(iso) {
+const date = new Date(iso);
+if (isNaN(date)) return '';
+const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+return date.toDateString() === new Date().toDateString()
+? time
+: date.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + time;
+}
+function el(tag, className, text) {
+const node = document.createElement(tag);
+if (className) node.className = className;
+if (text !== undefined && text !== null) node.textContent = text;
+return node;
+}
+function appendLinkified(element, text) {
+const pattern = /https?:\/\/[^\s]+/g;
+let last = 0;
+let match;
+while ((match = pattern.exec(text)) !== null) {
+const raw = match[0];
+const url = raw.replace(/[).,!?;:'"]+$/, '');
+if (match.index > last) element.appendChild(document.createTextNode(text.slice(last, match.index)));
+const link = el('a', '', url);
+link.href = url;
+link.target = '_blank';
+link.rel = 'noopener noreferrer nofollow';
+element.appendChild(link);
+if (url.length < raw.length) element.appendChild(document.createTextNode(raw.slice(url.length)));
+last = match.index + raw.length;
+}
+if (last < text.length) element.appendChild(document.createTextNode(text.slice(last)));
+}
+function schedule(delay) {
+clearTimeout(state.timer);
+if (state.stopped) return;
+let wait = delay;
+if (wait === undefined) {
+wait = document.hidden ? 10000 : 4000;
+if (state.failures) wait = Math.min(60000, wait * Math.pow(2, state.failures));
+}
+state.timer = setTimeout(sync, wait);
+}
+async function sync() {
+if (state.stopped) return;
+if (state.inFlight) { state.again = true; return; }
+state.inFlight = true;
+const requested = { chatId: state.chatId, tab: state.tab };
+try {
+const params = new URLSearchParams({ tab: state.tab, after: String(state.chatId ? state.lastId : 0), edit_after: String(state.chatId ? state.editCursor : 0) });
+if (state.chatId) params.set('chat', String(state.chatId));
+if (state.chatId && processingVideos.size) params.set('videos', Array.from(processingVideos).join(','));
+if (state.tab === 'closed' && state.search) params.set('q', state.search);
+const res = await fetch(cfg.syncUrl + '?' + params.toString(), { headers: jsonHeaders, credentials: 'same-origin', cache: 'no-store' });
+if (res.status === 401 || res.status === 419) return signedOut();
+const type = res.headers.get('content-type') || '';
+if (!res.ok || type.indexOf('application/json') === -1) throw new Error('Unexpected response');
+const data = await res.json();
+if (requested.chatId === state.chatId) applyCurrent(data.current);
+if (requested.tab === state.tab) renderList(data.chats);
+applyGlobal(data);
+state.failures = 0;
+state.firstSync = false;
+} catch (e) {
+state.failures = Math.min(state.failures + 1, 4);
+} finally {
+state.inFlight = false;
+if (state.again) { state.again = false; schedule(0); } else { schedule(); }
+}
+}
+function signedOut() {
+state.stopped = true;
+clearTimeout(state.timer);
+els.signedOut.hidden = false;
+}
+function applyGlobal(data) {
+document.querySelectorAll('[data-count]').forEach((node) => {
+node.textContent = data.counts[node.dataset.count] ?? 0;
+});
+document.querySelector('.tab[data-tab="waiting"]').classList.toggle('has-waiting', data.counts.waiting > 0);
+state.waitingCount = data.counts.waiting;
+state.mineCount = data.counts.mine;
+updateTitle();
+const others = (data.online || []).filter((name) => name !== data.me.name);
+els.onlineList.textContent = others.length ? 'You, ' + others.join(', ') : 'Only you online';
+if (state.tab === 'waiting') {
+const fresh = data.chats.filter((chat) => !state.knownWaiting.has(chat.id));
+if (!state.firstSync && fresh.length) {
+chime();
+fresh.forEach((chat) => desktopNotify('New chat from ' + chat.customer, chat.preview, chat.id));
+}
+fresh.forEach((chat) => state.knownWaiting.add(chat.id));
+} else if (!state.firstSync && data.counts.waiting > state.lastWaitingCount) {
+chime();
+desktopNotify('New chat waiting', 'A customer is waiting for an agent.', 0);
+}
+state.lastWaitingCount = data.counts.waiting;
+let ping = false;
+(data.mine_unread || []).forEach((chat) => {
+const before = state.mineLast[chat.id];
+const viewing = chat.id === state.chatId && !document.hidden;
+if (!state.firstSync && (before === undefined || chat.last > before) && !viewing) {
+ping = true;
+desktopNotify('New message from ' + chat.customer, 'Open the Support Desk to reply.', chat.id);
+}
+state.mineLast[chat.id] = chat.last;
+});
+if (ping) chime();
+}
+function renderList(chats) {
+const scroll = els.list.scrollTop;
+els.list.textContent = '';
+if (!chats.length) {
+const empty = el('div', 'empty-list');
+const icon = el('i', state.tab === 'waiting' ? 'fa-regular fa-face-smile' : 'fa-regular fa-comments');
+empty.appendChild(icon);
+empty.appendChild(document.createTextNode({
+waiting: 'Nobody is waiting. New chats will appear here with a sound.',
+mine: 'You have no chats right now. Pick one up from Waiting.',
+closed: state.search ? 'None of your ended chats match that search.' : 'Chats you handled will show here after they end.',
+}[state.tab]));
+els.list.appendChild(empty);
+return;
+}
+chats.forEach((chat) => {
+const item = el('button', 'item');
+item.type = 'button';
+item.dataset.id = chat.id;
+if (chat.id === state.chatId) item.classList.add('is-current');
+const unread = chat.unread && chat.id !== state.chatId;
+if (unread) item.classList.add('is-unread');
+item.appendChild(el('span', 'avatar', initials(chat.customer)));
+item.appendChild(el('span', 'item-name', chat.customer));
+item.appendChild(el('span', 'item-time', ago(chat.at)));
+const prefix = chat.from === 'agent' ? 'Agent: ' : '';
+item.appendChild(el('span', 'item-preview', prefix + (chat.preview || '')));
+const side = el('span', 'item-side');
+if (unread) {
+side.appendChild(el('span', 'dot'));
+} else if (chat.status === 'waiting') {
+side.appendChild(el('span', 'pill waiting', 'Waiting ' + ago(chat.waiting_since)));
+} else if (chat.status === 'active') {
+side.appendChild(el('span', 'pill ' + (chat.agent_id === cfg.meId ? 'mine' : 'other'), chat.agent_id === cfg.meId ? 'You' : chat.agent));
+} else {
+side.appendChild(el('span', 'pill closed', 'Ended'));
+}
+item.appendChild(side);
+item.addEventListener('click', () => openChat(chat.id));
+els.list.appendChild(item);
+});
+els.list.scrollTop = scroll;
+}
+function openChat(chatId) {
+if (!chatId) return;
+if (chatId !== state.chatId) {
+stopEditing(false);
+state.chatId = chatId;
+state.chat = null;
+state.lastId = 0;
+state.editCursor = 0;
+seen.clear();
+store.clear();
+processingVideos.clear();
+els.messages.textContent = '';
+els.cardInner.hidden = true;
+els.cardEmpty.hidden = false;
+els.cardEmpty.textContent = 'Loading customer details…';
+clearFile();
+els.input.value = '';
+autosize();
+hideBanner();
+els.convoName.textContent = 'Loading…';
+els.convoSub.textContent = '';
+els.convoAvatar.textContent = '';
+setActions(null);
+}
+els.convoEmpty.hidden = true;
+els.convoView.hidden = false;
+els.main.classList.add('show-convo');
+document.querySelectorAll('.item').forEach((node) => node.classList.toggle('is-current', Number(node.dataset.id) === chatId));
+const url = new URL(window.location.href);
+url.searchParams.set('chat', chatId);
+window.history.replaceState(null, '', url);
+sync();
+if (!coarse) setTimeout(() => els.input.focus(), 50);
+}
+function closeConvo() {
+els.main.classList.remove('show-convo');
+}
+function applyCurrent(current) {
+if (!state.chatId) return;
+if (!current) {
+showBanner('error', 'That chat could not be found.');
+return;
+}
+if (current.denied) {
+showDenied(current.denied);
+return;
+}
+const firstLoad = state.lastId === 0;
+state.chat = current;
+els.convoName.textContent = current.customer;
+els.convoAvatar.textContent = initials(current.customer);
+let sub = 'Started ' + formatTime(current.started);
+if (current.status === 'waiting') sub = 'Waiting for an agent · ' + sub;
+else if (current.status === 'active') sub = (current.agent_id === cfg.meId ? 'You are handling this chat' : current.agent + ' is handling this chat') + ' · ' + sub;
+else sub = 'Ended · ' + sub;
+els.convoSub.textContent = sub;
+(current.messages || []).forEach(renderMessage);
+(current.edits || []).forEach(updateMessage);
+state.editCursor = current.edit_cursor || 0;
+if (current.card) renderCard(current.card);
+else if (firstLoad) els.cardEmpty.textContent = 'Customer details are not available for this chat.';
+setActions(current);
+}
+function showDenied(reason) {
+stopEditing(false);
+state.chat = null;
+state.chatId = null;
+state.lastId = 0;
+state.editCursor = 0;
+seen.clear();
+store.clear();
+processingVideos.clear();
+els.messages.textContent = '';
+els.convoName.textContent = 'Not your chat';
+els.convoSub.textContent = '';
+els.convoAvatar.innerHTML = '<i class="fa-solid fa-lock"></i>';
+els.cardInner.hidden = true;
+els.cardEmpty.hidden = false;
+els.cardEmpty.textContent = 'Customer details show only for chats you are handling.';
+state.lookup = null;
+clearFile();
+els.input.value = '';
+autosize();
+setActions(null);
+els.hint.hidden = true;
+showBanner('info', reason + ' Pick another chat from Waiting.');
+document.querySelectorAll('.item').forEach((node) => node.classList.remove('is-current'));
+const url = new URL(window.location.href);
+url.searchParams.delete('chat');
+window.history.replaceState(null, '', url);
+}
+function setActions(chat) {
+const status = chat ? chat.status : null;
+const mine = chat && chat.agent_id === cfg.meId;
+els.claimBtn.hidden = status !== 'waiting';
+els.releaseBtn.hidden = !(status === 'active' && mine);
+els.closeBtn.hidden = !(status === 'waiting' || status === 'active');
+const canWrite = status === 'waiting' || (status === 'active' && mine);
+const canEdit = status === 'active' && mine;
+if (!canEdit && state.editing) stopEditing(true);
+els.messages.classList.toggle('can-edit', !!canEdit);
+els.input.disabled = !canWrite;
+els.sendBtn.disabled = !canWrite || state.sending;
+els.fileInput.disabled = !canWrite || !!state.editing;
+els.hint.hidden = true;
+if (status === 'waiting') {
+els.hint.textContent = 'Sending a reply picks up this chat for you.';
+els.hint.hidden = false;
+} else if (status === 'closed') {
+els.hint.textContent = 'This chat has ended. The customer can start a new one from their dashboard.';
+els.hint.hidden = false;
+}
+els.input.placeholder = canWrite ? 'Write a reply…' : (status === 'closed' ? 'Chat ended' : 'Read only');
+}
+function renderMessage(message) {
+if (seen.has(message.id)) return;
+seen.add(message.id);
+store.set(message.id, message);
+trackVideo(message);
+state.lastId = Math.max(state.lastId, message.id);
+const nearBottom = els.messages.scrollHeight - els.messages.scrollTop - els.messages.clientHeight < 120;
+const row = buildMessage(message);
+row.dataset.id = message.id;
+const later = Array.from(els.messages.children).find((child) => child.dataset.id && Number(child.dataset.id) > message.id);
+els.messages.insertBefore(row, later || null);
+if (nearBottom || message.sender === 'agent') els.messages.scrollTop = els.messages.scrollHeight;
+}
+function buildMessage(message) {
+if (message.sender === 'system') return el('div', 'system', message.body || '');
+const row = el('div', 'msg ' + (message.sender === 'customer' ? 'them' : 'us'));
+const bubble = el('div', 'bubble');
+const who = message.sender === 'customer' ? (state.chat ? state.chat.customer : 'Customer') : (message.agent || 'Agent');
+if (message.image) {
+bubble.classList.add('has-image');
+const link = el('a');
+link.href = message.image;
+link.target = '_blank';
+link.rel = 'noopener';
+link.setAttribute('data-mv', '');
+link.setAttribute('data-mv-caption', who + ' · ' + formatTime(message.at));
+const img = el('img');
+img.src = message.image;
+img.alt = 'Image sent in chat';
+img.addEventListener('load', () => {
+if (els.messages.scrollHeight - els.messages.scrollTop - els.messages.clientHeight < 320) els.messages.scrollTop = els.messages.scrollHeight;
+});
+link.appendChild(img);
+bubble.appendChild(link);
+}
+if (message.video && media) {
+bubble.classList.add('has-image');
+bubble.appendChild(media.videoTile(message.video, {
+caption: who + ' · ' + formatTime(message.at),
+onLoad: () => {
+if (els.messages.scrollHeight - els.messages.scrollTop - els.messages.clientHeight < 320) els.messages.scrollTop = els.messages.scrollHeight;
+},
+}));
+}
+if (message.body) {
+const text = el('p');
+appendLinkified(text, message.body);
+bubble.appendChild(text);
+}
+const meta = el('div', 'meta', who + ' · ' + formatTime(message.at) + (message.edited ? ' · Edited' : ''));
+if (message.id && message.sender === 'agent' && message.agent_id === cfg.meId && message.body) {
+row.classList.add('own');
+const edit = el('button', 'meta-edit', 'Edit');
+edit.type = 'button';
+edit.setAttribute('aria-label', 'Edit this message');
+edit.addEventListener('click', () => startEditing(message.id));
+meta.appendChild(edit);
+}
+row.append(bubble, meta);
+return row;
+}
+function trackVideo(message) {
+if (message.video && message.video.status === 'processing') processingVideos.add(message.id);
+else processingVideos.delete(message.id);
+}
+function updateMessage(message) {
+if (!seen.has(message.id)) return;
+store.set(message.id, message);
+trackVideo(message);
+const row = els.messages.querySelector('[data-id="' + message.id + '"]');
+if (!row) return;
+const fresh = buildMessage(message);
+fresh.dataset.id = message.id;
+if (state.editing && state.editing.id === message.id) fresh.classList.add('is-editing');
+row.replaceWith(fresh);
+}
+function markEditing(id) {
+els.messages.querySelectorAll('.msg.is-editing').forEach((node) => node.classList.remove('is-editing'));
+const row = id ? els.messages.querySelector('[data-id="' + id + '"]') : null;
+if (row) row.classList.add('is-editing');
+}
+function startEditing(id) {
+const message = store.get(id);
+if (!message || !message.body || els.input.disabled || state.sending) return;
+if (!state.editing) state.editing = { draft: els.input.value, file: state.file };
+state.editing.id = id;
+clearFile();
+hideBanner();
+markEditing(id);
+els.editingBar.hidden = false;
+els.composer.classList.add('is-editing');
+els.fileInput.disabled = true;
+els.sendBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+els.sendBtn.setAttribute('aria-label', 'Save changes');
+els.input.value = message.body;
+autosize();
+els.input.focus();
+els.input.setSelectionRange(els.input.value.length, els.input.value.length);
+}
+function stopEditing(restoreDraft) {
+if (!state.editing) return;
+const editing = state.editing;
+state.editing = null;
+markEditing(null);
+els.editingBar.hidden = true;
+els.composer.classList.remove('is-editing');
+els.sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+els.sendBtn.setAttribute('aria-label', 'Send reply');
+els.input.value = restoreDraft ? (editing.draft || '') : '';
+if (restoreDraft && editing.file) setFile(editing.file);
+autosize();
+setActions(state.chat);
+}
+async function saveEdit() {
+const editing = state.editing;
+const original = store.get(editing.id);
+const text = els.input.value.trim();
+if (!text) return showBanner('error', 'A message can\'t be empty. Change the text or cancel.');
+if (original && text === original.body) return stopEditing(true);
+hideBanner();
+state.sending = true;
+els.sendBtn.disabled = true;
+const chatId = state.chatId;
+const id = editing.id;
+const body = new FormData();
+body.append('body', text);
+try {
+const data = await postTo(cfg.messageUrl + '/' + id + '/edit', body);
+if (chatId !== state.chatId) return;
+if (state.editing && state.editing.id === id) stopEditing(true);
+updateMessage(data.message);
+} catch (e) {
+if (e.message !== 'signed out' && chatId === state.chatId) showBanner('error', e.message);
+} finally {
+state.sending = false;
+setActions(state.chat);
+}
+}
+function renderCard(card) {
+const box = els.cardInner;
+box.textContent = '';
+const profile = el('div', 'profile');
+profile.appendChild(el('span', 'avatar', initials(card.name)));
+profile.appendChild(el('h3', '', card.name));
+profile.appendChild(el('p', '', '@' + card.username));
+if (card.banned) {
+const tag = el('span', 'tag bad', 'Banned');
+tag.style.display = 'inline-block';
+tag.style.marginTop = '6px';
+profile.appendChild(tag);
+}
+box.appendChild(profile);
+const stats = el('div', 'stats');
+[['Wallet balance', card.balance], ['Total deposited', card.deposited]].forEach(([label, value]) => {
+const stat = el('div', 'stat');
+stat.append(el('span', '', label), el('strong', '', value));
+stats.appendChild(stat);
+});
+box.appendChild(stats);
+const facts = el('dl', 'facts');
+const addFact = (label, value, copy) => {
+if (!value) return;
+const line = el('div');
+const dd = el('dd', '', value);
+if (copy) {
+const button = el('button', 'copy');
+button.type = 'button';
+button.title = 'Copy';
+button.innerHTML = '<i class="fa-regular fa-copy"></i>';
+button.addEventListener('click', () => copyText(value, button));
+dd.appendChild(button);
+}
+line.append(el('dt', '', label), dd);
+facts.appendChild(line);
+};
+addFact('Email', card.email, true);
+addFact('Phone', card.mobile, true);
+addFact('Joined', card.joined);
+box.appendChild(facts);
+const lookup = el('div', 'lookup');
+lookup.appendChild(el('div', 'section-title', 'Look up a payment or purchase'));
+const form = el('form', 'lookup-form');
+const input = el('input');
+input.type = 'search';
+input.maxLength = 80;
+input.placeholder = 'Ref, order #, number or amount';
+input.setAttribute('aria-label', 'Look up a payment or purchase');
+input.setAttribute('enterkeyhint', 'search');
+const go = el('button');
+go.type = 'submit';
+go.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i>';
+go.setAttribute('aria-label', 'Search');
+form.append(input, go);
+const results = el('div', 'lookup-results');
+results.setAttribute('aria-live', 'polite');
+lookup.append(form, el('p', 'lookup-hint', 'Searches only this customer\'s payments, orders and numbers.'), results);
+form.addEventListener('submit', (event) => { event.preventDefault(); runLookup(input.value); });
+box.appendChild(lookup);
+state.lookup = { wrap: lookup, input, go, results, seq: 0 };
+const section = (title, rows, empty, build, refOf) => {
+box.appendChild(el('div', 'section-title', title));
+if (!rows.length) { box.appendChild(el('div', 'none', empty)); return; }
+const wrap = el('div', 'rows');
+rows.forEach((data) => {
+const row = build(data);
+const ref = refOf(data);
+if (ref) {
+row.classList.add('clickable');
+row.tabIndex = 0;
+row.title = 'Show details';
+row.addEventListener('click', () => lookupRef(ref));
+row.addEventListener('keydown', (event) => {
+if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); lookupRef(ref); }
+});
+}
+wrap.appendChild(row);
+});
+box.appendChild(wrap);
+};
+section('Recent deposits', card.deposits, 'No deposits yet.', (d) => {
+const row = el('div', 'row');
+row.append(el('b', '', d.amount + ' · ' + d.method), tagFor(d.status), el('small', '', d.trx), el('small', 'right', d.date));
+return row;
+}, (d) => d.trx);
+section('Recent orders', card.orders, 'No marketplace orders yet.', (o) => {
+const row = el('div', 'row');
+row.append(el('b', '', '#' + o.id + ' · ' + o.amount), tagFor(o.status), el('small', '', o.items + ' item' + (o.items === 1 ? '' : 's')), el('small', 'right', o.date));
+return row;
+}, (o) => '#' + o.id);
+section('Recent numbers', card.numbers, 'No SMS or email numbers yet.', (n) => {
+const row = el('div', 'row');
+row.append(el('b', '', n.service + ' · ' + n.price), tagFor(n.state), el('small', '', n.number || ''), el('small', 'right', n.date));
+return row;
+}, (n) => n.number);
+els.cardEmpty.hidden = true;
+box.hidden = false;
+}
+function tagFor(text) {
+const lower = (text || '').toLowerCase();
+const tone = /rejected|unpaid|refunded|expired|not paid/.test(lower) ? 'bad' : (/successful|paid|code received/.test(lower) ? 'ok' : (/pending|waiting/.test(lower) ? 'warn' : 'neutral'));
+return el('span', 'tag ' + tone, text);
+}
+function lookupRef(ref) {
+if (!state.lookup) return;
+state.lookup.input.value = ref;
+runLookup(ref);
+}
+function lookupNote(ui, text) {
+ui.results.textContent = '';
+ui.results.appendChild(el('div', 'none', text));
+}
+async function runLookup(raw) {
+const ui = state.lookup;
+if (!ui || !state.chatId) return;
+const q = (raw || '').trim();
+if (q.replace(/^#/, '').length < 3) return lookupNote(ui, 'Type at least 3 characters.');
+const seq = ++ui.seq;
+const chatId = state.chatId;
+ui.go.disabled = true;
+lookupNote(ui, 'Searching…');
+try {
+const res = await fetch(cfg.chatUrl + '/' + chatId + '/lookup?q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: jsonHeaders });
+if (res.status === 401 || res.status === 419) { signedOut(); return; }
+const data = await res.json().catch(() => ({}));
+if (seq !== ui.seq || chatId !== state.chatId) return;
+if (!res.ok) {
+const message = res.status === 429 ? 'Too many lookups. Wait a minute and try again.'
+: (data.errors ? Object.values(data.errors)[0][0] : 'The lookup failed. Try again.');
+return lookupNote(ui, message);
+}
+renderLookup(ui, data.results || [], data.capped, q);
+} catch (e) {
+if (seq === ui.seq) lookupNote(ui, 'The lookup failed. Check your connection and try again.');
+} finally {
+if (seq === ui.seq) ui.go.disabled = false;
+}
+}
+function renderLookup(ui, results, capped, q) {
+ui.results.textContent = '';
+if (!results.length) return lookupNote(ui, 'Nothing matches "' + q + '" on this customer\'s account.');
+results.forEach((r) => {
+const hit = el('div', 'hit');
+const head = el('div', 'hit-head');
+head.append(el('span', 'hit-kind', r.kind), tagFor(r.status));
+hit.append(head, el('b', 'hit-title', r.title));
+const facts = el('dl', 'hit-facts');
+(r.facts || []).forEach(([label, value]) => {
+const line = el('div');
+line.append(el('dt', '', label), el('dd', '', value));
+facts.appendChild(line);
+});
+hit.appendChild(facts);
+if (r.items && r.items.length) {
+const list = el('ul', 'hit-items');
+r.items.forEach(([name, price]) => {
+const item = el('li');
+item.append(el('span', '', name), el('span', '', price));
+list.appendChild(item);
+});
+hit.appendChild(list);
+}
+const actions = el('div', 'hit-actions');
+const use = el('button', 'mini primary');
+use.type = 'button';
+use.innerHTML = '<i class="fa-solid fa-reply"></i>';
+use.appendChild(document.createTextNode(' Use in reply'));
+use.title = 'Put a ready answer in the reply box. You can edit it before sending.';
+use.addEventListener('click', () => useInReply(r.reply));
+actions.appendChild(use);
+hit.appendChild(actions);
+ui.results.appendChild(hit);
+});
+if (capped) ui.results.appendChild(el('div', 'none', 'Showing the latest matches. Type more of the reference to narrow it down.'));
+ui.wrap.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function useInReply(text) {
+if (!text) return;
+if (els.input.disabled) {
+showBanner('error', state.chat && state.chat.status === 'closed' ? 'This chat has ended, so you can\'t reply.' : 'Pick up a chat to reply.');
+return;
+}
+stopEditing(true);
+const current = els.input.value.replace(/\s+$/, '');
+els.input.value = current ? current + '\n\n' + text : text;
+autosize();
+els.card.classList.remove('is-open');
+els.input.focus();
+els.input.setSelectionRange(els.input.value.length, els.input.value.length);
+}
+let dialogResolve = null;
+let dialogReturn = null;
+function confirmDialog(options) {
+if (dialogResolve) closeDialog(false);
+els.dialogTitle.textContent = options.title;
+els.dialogText.textContent = options.text;
+els.dialogOk.textContent = options.ok;
+els.dialogOk.className = 'btn ' + (options.danger ? 'solid-danger' : 'primary');
+els.dialogIcon.className = 'dialog-icon' + (options.danger ? ' danger' : '');
+els.dialogIcon.innerHTML = '<i class="' + options.icon + '"></i>';
+dialogReturn = document.activeElement;
+els.dialog.hidden = false;
+setTimeout(() => (options.danger ? els.dialogCancel : els.dialogOk).focus(), 20);
+return new Promise((resolve) => { dialogResolve = resolve; });
+}
+function closeDialog(result) {
+if (!dialogResolve) return;
+const resolve = dialogResolve;
+dialogResolve = null;
+els.dialog.hidden = true;
+if (dialogReturn && typeof dialogReturn.focus === 'function') dialogReturn.focus();
+resolve(result);
+}
+els.dialogOk.addEventListener('click', () => closeDialog(true));
+els.dialogCancel.addEventListener('click', () => closeDialog(false));
+els.dialog.addEventListener('click', (event) => { if (event.target === els.dialog) closeDialog(false); });
+document.addEventListener('keydown', (event) => {
+if (els.dialog.hidden) return;
+if (event.key === 'Escape') {
+event.preventDefault();
+closeDialog(false);
+} else if (event.key === 'Tab') {
+event.preventDefault();
+(document.activeElement === els.dialogOk ? els.dialogCancel : els.dialogOk).focus();
+}
+});
+async function copyText(text, button) {
+try {
+await navigator.clipboard.writeText(text);
+button.innerHTML = '<i class="fa-solid fa-check"></i>';
+setTimeout(() => { button.innerHTML = '<i class="fa-regular fa-copy"></i>'; }, 1400);
+} catch (e) {}
+}
+function showBanner(kind, text) {
+els.banner.className = 'banner ' + kind;
+els.banner.textContent = text;
+els.banner.hidden = false;
+}
+function hideBanner() {
+els.banner.hidden = true;
+}
+function post(path, body) {
+return postTo(cfg.chatUrl + '/' + state.chatId + '/' + path, body);
+}
+async function postTo(url, body) {
+const res = await fetch(url, {
+method: 'POST',
+body: body || null,
+credentials: 'same-origin',
+headers: Object.assign({ 'X-CSRF-TOKEN': cfg.csrf }, jsonHeaders),
+});
+if (res.status === 401 || res.status === 419) { signedOut(); throw new Error('signed out'); }
+const data = await res.json().catch(() => ({}));
+if (!res.ok) {
+const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
+const error = new Error(firstError || data.message || 'Something went wrong. Try again.');
+error.status = res.status;
+throw error;
+}
+return data;
+}
+async function action(path, button, body) {
+hideBanner();
+button.disabled = true;
+try {
+await post(path, body);
+if (path.indexOf('claim') === 0 && state.tab === 'waiting') switchTab('mine', true);
+} catch (e) {
+if (e.message !== 'signed out') showBanner('error', e.message);
+} finally {
+button.disabled = false;
+sync();
+}
+}
+els.claimBtn.addEventListener('click', () => action('claim', els.claimBtn));
+const logoutForm = byId('logoutForm');
+logoutForm.addEventListener('submit', async (event) => {
+if (logoutForm.dataset.confirmed || !state.mineCount) return;
+event.preventDefault();
+const count = state.mineCount;
+const ok = await confirmDialog({
+title: 'Log out?',
+text: 'Your ' + count + ' open chat' + (count === 1 ? ' stays' : 's stay') + ' with you, and new messages will be waiting when you log back in. To let another agent take a chat, open it and press Hand back first.',
+ok: 'Log out',
+icon: 'fa-solid fa-right-from-bracket',
+});
+if (!ok) return;
+logoutForm.dataset.confirmed = '1';
+logoutForm.submit();
+});
+els.releaseBtn.addEventListener('click', async () => {
+const ok = await confirmDialog({
+title: 'Hand this chat back?',
+text: 'It goes back to the waiting list and the other agents get an alert to pick it up.',
+ok: 'Hand back',
+icon: 'fa-solid fa-arrow-rotate-left',
+});
+if (ok) action('release', els.releaseBtn);
+});
+els.closeBtn.addEventListener('click', async () => {
+const ok = await confirmDialog({
+title: 'End this chat?',
+text: 'The customer will see that the chat ended. They can start a new one any time from their dashboard.',
+ok: 'End chat',
+icon: 'fa-solid fa-circle-stop',
+danger: true,
+});
+if (ok) action('close', els.closeBtn);
+});
+function autosize() {
+els.input.style.height = 'auto';
+els.input.style.height = Math.min(els.input.scrollHeight, 160) + 'px';
+}
+function isVideoFile(file) {
+return !!(cfg.video && media && media.isVideo(file));
+}
+function setFile(file) {
+const thumb = els.preview.querySelector('img'), icon = els.preview.querySelector('.preview-video'), name = els.preview.querySelector('.preview-name');
+if (isVideoFile(file)) {
+const problem = media.videoProblem(file);
+if (problem) return showBanner('error', problem);
+hideBanner();
+state.file = file;
+thumb.hidden = true;
+thumb.removeAttribute('src');
+icon.hidden = false;
+name.textContent = (file.name || 'Video') + ' · ' + media.sizeLabel(file.size);
+els.preview.hidden = false;
+return;
+}
+if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
+return showBanner('error', cfg.video ? 'Only JPG, PNG or WEBP images, or videos, can be sent.' : 'Only JPG, PNG or WEBP images can be sent.');
+}
+if (file.size > 5 * 1024 * 1024) return showBanner('error', 'Images can be up to 5 MB.');
+hideBanner();
+state.file = file;
+icon.hidden = true;
+thumb.hidden = false;
+thumb.src = URL.createObjectURL(file);
+name.textContent = file.name || 'Pasted image';
+els.preview.hidden = false;
+}
+function clearFile() {
+state.file = null;
+els.preview.hidden = true;
+els.preview.querySelector('img').removeAttribute('src');
+}
+function sendVideo(text, file) {
+if (state.videoJob) return showBanner('error', 'Wait for the video you\'re sending to finish first.');
+hideBanner();
+const chatId = state.chatId;
+const temp = buildMessage({ sender: 'agent', agent: 'You', body: text, video: { status: 'uploading' }, at: new Date().toISOString() });
+temp.classList.add('uploading');
+els.messages.appendChild(temp);
+els.messages.scrollTop = els.messages.scrollHeight;
+els.input.value = '';
+autosize();
+clearFile();
+const bar = temp.querySelector('.mv-vtile-bar span'), label = temp.querySelector('.mv-vtile-label');
+const job = media.upload({
+file: file,
+body: text,
+startUrl: cfg.chatUrl + '/' + chatId + '/video/start',
+completeUrl: cfg.chatUrl + '/' + chatId + '/video/complete',
+csrf: cfg.csrf,
+onProgress: (fraction) => {
+const percent = Math.min(100, Math.round(fraction * 100));
+bar.style.width = percent + '%';
+label.textContent = 'Uploading ' + percent + '%';
+},
+onFinishing: () => { label.textContent = 'Sending…'; },
+});
+state.videoJob = job;
+temp.querySelector('.mv-vtile-cancel').addEventListener('click', () => job.cancel());
+job.promise.then((data) => {
+temp.remove();
+if (chatId === state.chatId) renderMessage(data.message);
+}).catch((error) => {
+temp.remove();
+if (error.message === 'cancelled') return;
+if (error.message === 'signed out') return signedOut();
+if (chatId !== state.chatId) return;
+if (!els.input.value && text) { els.input.value = text; autosize(); }
+if (!state.file) setFile(file);
+showBanner('error', error.message);
+}).finally(() => {
+if (state.videoJob === job) state.videoJob = null;
+sync();
+});
+}
+async function send() {
+if (state.sending || !state.chatId || els.input.disabled) return;
+if (state.editing) return saveEdit();
+const text = els.input.value.trim();
+const file = state.file;
+if (!text && !file) return;
+if (file && isVideoFile(file)) return sendVideo(text, file);
+hideBanner();
+state.sending = true;
+els.sendBtn.disabled = true;
+const temp = buildMessage({ sender: 'agent', agent: 'You', body: text, image: file ? URL.createObjectURL(file) : null, at: new Date().toISOString() });
+temp.classList.add('pending');
+els.messages.appendChild(temp);
+els.messages.scrollTop = els.messages.scrollHeight;
+els.input.value = '';
+autosize();
+clearFile();
+const body = new FormData();
+if (text) body.append('body', text);
+if (file) body.append('image', file);
+const chatId = state.chatId;
+try {
+const data = await post('send', body);
+temp.remove();
+if (chatId === state.chatId) renderMessage(data.message);
+} catch (e) {
+temp.remove();
+if (chatId === state.chatId) {
+if (!els.input.value) { els.input.value = text; autosize(); }
+if (file) setFile(file);
+}
+if (e.message !== 'signed out') showBanner('error', e.message);
+} finally {
+state.sending = false;
+setActions(state.chat);
+sync();
+}
+}
+els.composer.addEventListener('submit', (event) => { event.preventDefault(); send(); });
+els.input.addEventListener('input', autosize);
+els.input.addEventListener('keydown', (event) => {
+if (event.key === 'Enter' && !event.shiftKey && !coarse && !event.isComposing) {
+event.preventDefault();
+send();
+} else if (event.key === 'Escape' && state.editing) {
+event.preventDefault();
+stopEditing(true);
+}
+});
+byId('cancelEdit').addEventListener('click', () => { stopEditing(true); els.input.focus(); });
+els.input.addEventListener('paste', (event) => {
+if (state.editing) return;
+const items = event.clipboardData ? Array.from(event.clipboardData.items) : [];
+const item = items.find((entry) => entry.kind === 'file' && entry.type.indexOf('image/') === 0);
+const file = item ? item.getAsFile() : null;
+if (file) { event.preventDefault(); setFile(file); }
+});
+els.fileInput.addEventListener('change', () => {
+if (els.fileInput.files[0] && !state.editing) setFile(els.fileInput.files[0]);
+els.fileInput.value = '';
+});
+byId('removeImage').addEventListener('click', clearFile);
+document.querySelector('label[for="fileInput"]').addEventListener('keydown', (event) => {
+if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); els.fileInput.click(); }
+});
+function switchTab(tab, keepChat) {
+state.tab = tab;
+document.querySelectorAll('.tab').forEach((node) => {
+const active = node.dataset.tab === tab;
+node.classList.toggle('is-active', active);
+node.setAttribute('aria-selected', active ? 'true' : 'false');
+});
+els.searchWrap.hidden = tab !== 'closed';
+els.list.textContent = '';
+if (!keepChat) closeConvo();
+sync();
+}
+document.querySelectorAll('.tab').forEach((node) => node.addEventListener('click', () => switchTab(node.dataset.tab)));
+let searchTimer = null;
+els.search.addEventListener('input', () => {
+clearTimeout(searchTimer);
+searchTimer = setTimeout(() => { state.search = els.search.value.trim(); sync(); }, 350);
+});
+els.backBtn.addEventListener('click', closeConvo);
+els.infoBtn.addEventListener('click', () => els.card.classList.toggle('is-open'));
+const closeCard = () => {
+if (!els.card.classList.contains('is-open')) return;
+els.card.classList.remove('is-open');
+els.infoBtn.focus();
+};
+byId('cardBack').addEventListener('click', closeCard);
+document.addEventListener('keydown', (event) => {
+if (event.key === 'Escape' && !event.defaultPrevented && els.dialog.hidden) closeCard();
+});
+document.addEventListener('click', (event) => {
+if (els.card.classList.contains('is-open') && !els.card.contains(event.target) && !els.infoBtn.contains(event.target)) {
+els.card.classList.remove('is-open');
+}
+});
+els.soundBtn.addEventListener('click', () => {
+soundOn = !soundOn;
+try { localStorage.setItem('desk_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+setSoundButton();
+unlockAudio();
+chime();
+});
+els.notifyBtn.addEventListener('click', async () => {
+if (!('Notification' in window)) return;
+if (Notification.permission === 'default') await Notification.requestPermission();
+setNotifyButton();
+});
+['click', 'keydown', 'touchstart'].forEach((type) => document.addEventListener(type, unlockAudio, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(200); });
+window.addEventListener('beforeunload', (event) => {
+if (!state.videoJob) return;
+event.preventDefault();
+event.returnValue = '';
+});
+setSoundButton();
+setNotifyButton();
+updateTitle();
+const initialChat = parseInt(new URLSearchParams(window.location.search).get('chat') || '', 10);
+if (initialChat > 0) openChat(initialChat); else sync();
+})();
+</script>
+</body>
+</html>
