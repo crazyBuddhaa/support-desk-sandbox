@@ -67,8 +67,14 @@ button { font: inherit; }
 .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: .7rem; font-weight: 600; white-space: nowrap; }
 .pill.waiting { background: var(--amber-soft); color: var(--amber); }
 .pill.mine { background: var(--primary-soft); color: var(--primary); }
+.pill.pinned { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(141, 55, 226, .25); }
 .pill.other { background: #eef0f4; color: #475569; }
 .pill.closed { background: #f1f5f9; color: #64748b; }
+.item.is-pinned { border-color: rgba(141, 55, 226, .18); background: #fcfaff; }
+.item.is-pinned.is-current { background: var(--primary-soft); border-color: rgba(141, 55, 226, .3); }
+.pin-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; font-size: .74rem; color: var(--muted); background: #faf8ff; border-bottom: 1px solid var(--line); }
+.pin-bar b { color: var(--primary); font-weight: 600; }
+.pin-bar i { color: var(--primary); margin-right: 5px; }
 .empty-list { text-align: center; color: var(--muted); padding: 48px 20px; font-size: .86rem; line-height: 1.6; }
 .empty-list i { font-size: 1.8rem; color: #cfc6de; display: block; margin-bottom: 10px; }
 .convo { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); }
@@ -84,6 +90,7 @@ button { font: inherit; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 14px; font-size: .8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .btn:hover { border-color: rgba(141, 55, 226, .4); color: var(--primary); }
+.btn.is-pinned { background: var(--primary-soft); color: var(--primary); border-color: rgba(141, 55, 226, .35); }
 .btn.primary { border: 0; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); box-shadow: 0 8px 18px rgba(141, 55, 226, .28); }
 .btn.primary:hover { color: #fff; filter: brightness(1.05); }
 .btn.danger:hover { color: var(--red); border-color: #fecaca; }
@@ -300,6 +307,7 @@ button { font: inherit; }
 <label class="sr-only" for="search">Search ended chats</label>
 <input type="search" id="search" placeholder="Search by username or email">
 </div>
+<div class="pin-bar" id="pinBar" hidden></div>
 <div class="list" id="list"></div>
 </aside>
 <section class="convo" id="convo" aria-live="polite">
@@ -318,6 +326,7 @@ button { font: inherit; }
 </div>
 <div class="actions">
 <button type="button" class="btn primary" id="claimBtn"><i class="fa-solid fa-hand"></i> Pick up</button>
+<button type="button" class="btn" id="pinBtn" hidden><i class="fa-solid fa-thumbtack"></i> Pin</button>
 <button type="button" class="btn" id="releaseBtn"><i class="fa-solid fa-arrow-rotate-left"></i> Hand back</button>
 <button type="button" class="btn danger" id="closeBtn"><i class="fa-solid fa-circle-stop"></i> End chat</button>
 <button type="button" class="btn btn-info" id="infoBtn"><i class="fa-regular fa-id-card"></i> Customer</button>
@@ -395,6 +404,7 @@ button { font: inherit; }
 <span class="sb-badge sb-item"><i class="fa-solid fa-flask"></i> Sandbox</span>
 <button type="button" class="sb-btn sb-item" id="sbNewChat" title="Simulate a new customer entering Waiting"><i class="fa-solid fa-user-plus"></i> + Incoming chat</button>
 <button type="button" class="sb-btn sb-item" id="sbReply" title="Simulate a customer reply in the active chat"><i class="fa-solid fa-comment-dots"></i> + Customer reply</button>
+<button type="button" class="sb-btn sb-item" id="sbCleanup" title="Simulate 24h inactivity auto-clear (skips pinned chats)"><i class="fa-solid fa-broom"></i> Run 24h cleanup</button>
 <button type="button" class="sb-btn sb-item" id="sbReset" title="Reset mock data"><i class="fa-solid fa-rotate-right"></i> Reset</button>
 <button type="button" class="sb-btn sb-toggle" id="sbToggle" title="Collapse/expand sandbox bar" aria-label="Toggle sandbox controls"><i class="fa-solid fa-chevron-left"></i></button>
 </div>
@@ -754,10 +764,44 @@ numbers: [
 },
 },
 {
+id: 965,
+status: 'active',
+agent_id: ME.id,
+agent: ME.name,
+pinned: false,
+customer: 'Chika Nwosu',
+username: 'chika_n',
+email: 'chika.nwosu@gmail.com',
+started: hoursAgo(27),
+waiting_since: hoursAgo(27),
+unread: false,
+messages: [
+{ id: 3940, sender: 'customer', body: 'Hi, my bank is still reversing my failed ₦30,000 transfer. I will send the bank confirmation letter once they email me.', at: hoursAgo(27) },
+{ id: 3941, sender: 'system', body: 'Oluwafemi picked up the chat.', at: hoursAgo(26) },
+{ id: 3942, sender: 'agent', agent_id: ME.id, agent: ME.name, body: 'No problem Chika — send it here as soon as you receive it and we will resolve it.', at: hoursAgo(26) },
+],
+card: {
+name: 'Chika Nwosu',
+username: 'chika_n',
+email: 'chika.nwosu@gmail.com',
+mobile: '+234 806 319 4402',
+joined: '04 Feb 2025',
+balance: '₦1,200',
+deposited: '₦60,000',
+banned: false,
+deposits: [
+{ amount: '₦30,000', method: 'Monnify', status: 'Pending', trx: 'TRX-971204K', date: 'Yesterday' },
+],
+orders: [],
+numbers: [],
+},
+},
+{
 id: 960,
 status: 'closed',
 agent_id: ME.id,
 agent: ME.name,
+pinned: false,
 customer: 'Grace Mensah',
 username: 'gracem',
 email: 'grace.mensah@gmail.com',
@@ -791,6 +835,7 @@ numbers: [],
 };
 }
 
+const MAX_PINS = 3;
 seedDb();
 
 function jsonResponse(body, status = 200) {
@@ -809,6 +854,7 @@ customer: c.customer,
 status: c.status,
 agent_id: c.agent_id,
 agent: c.agent,
+pinned: !!c.pinned,
 at: last.at,
 waiting_since: c.waiting_since,
 from: last.sender,
@@ -825,8 +871,11 @@ const chatId = parseInt(url.searchParams.get('chat') || '0', 10) || 0;
 const q = (url.searchParams.get('q') || '').trim().toLowerCase();
 
 const waitingChats = db.chats.filter(c => c.status === 'waiting');
-const mineChats = db.chats.filter(c => c.status === 'active' && c.agent_id === ME.id);
+const mineChats = db.chats
+.filter(c => c.status === 'active' && c.agent_id === ME.id)
+.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 const closedChats = db.chats.filter(c => c.status === 'closed');
+const pinnedCount = mineChats.filter(c => c.pinned).length;
 
 let list = tab === 'waiting' ? waitingChats : (tab === 'mine' ? mineChats : closedChats);
 if (tab === 'closed' && q) {
@@ -850,6 +899,7 @@ customer: c.customer,
 status: c.status,
 agent_id: c.agent_id,
 agent: c.agent,
+pinned: !!c.pinned,
 started: c.started,
 messages: newMsgs,
 edits,
@@ -867,7 +917,7 @@ return { id: c.id, customer: c.customer, last: last ? last.id : 0 };
 return jsonResponse({
 me: ME,
 online: ONLINE,
-counts: { waiting: waitingChats.length, mine: mineChats.length, closed: closedChats.length },
+counts: { waiting: waitingChats.length, mine: mineChats.length, closed: closedChats.length, pinned: pinnedCount },
 chats: list.map(summarizeChat),
 mine_unread,
 current,
@@ -955,7 +1005,7 @@ if (path.endsWith('/support-desk/sync')) return handleSync(url);
 const lookupMatch = path.match(/\/support-desk\/chat\/(\d+)\/lookup$/);
 if (lookupMatch) return handleLookup(Number(lookupMatch[1]), url.searchParams.get('q') || '');
 
-const actionMatch = path.match(/\/support-desk\/chat\/(\d+)\/(claim|release|close|send)$/);
+const actionMatch = path.match(/\/support-desk\/chat\/(\d+)\/(claim|release|close|send|pin|unpin)$/);
 if (actionMatch && method === 'POST') {
 const chatId = Number(actionMatch[1]);
 const act = actionMatch[2];
@@ -974,14 +1024,33 @@ if (act === 'release') {
 c.status = 'waiting';
 c.agent_id = null;
 c.agent = null;
+c.pinned = false;
 c.waiting_since = new Date().toISOString();
 c.messages.push({ id: ++nextMsgId, sender: 'system', body: ME.name + ' handed the chat back.', at: new Date().toISOString() });
 return jsonResponse({ ok: true });
 }
 if (act === 'close') {
 c.status = 'closed';
+c.pinned = false;
 c.messages.push({ id: ++nextMsgId, sender: 'system', body: ME.name + ' ended the chat.', at: new Date().toISOString() });
 return jsonResponse({ ok: true });
+}
+if (act === 'pin') {
+if (c.status !== 'active' || c.agent_id !== ME.id) {
+return jsonResponse({ message: 'Only active chats you are handling can be pinned.' }, 422);
+}
+if (!c.pinned) {
+const currentPins = db.chats.filter(x => x.status === 'active' && x.agent_id === ME.id && x.pinned).length;
+if (currentPins >= MAX_PINS) {
+return jsonResponse({ message: 'You can pin up to ' + MAX_PINS + ' chats at a time. Unpin another chat first.' }, 422);
+}
+c.pinned = true;
+}
+return jsonResponse({ ok: true, pinned: true });
+}
+if (act === 'unpin') {
+c.pinned = false;
+return jsonResponse({ ok: true, pinned: false });
 }
 if (act === 'send') {
 const fd = init.body;
@@ -1116,6 +1185,30 @@ body: replies[replyIdx++ % replies.length],
 at: new Date().toISOString(),
 });
 target.unread = true;
+});
+
+document.getElementById('sbCleanup').addEventListener('click', () => {
+const cutoff = Date.now() - 24 * 3600000;
+let cleared = 0;
+let skipped = 0;
+db.chats.forEach(c => {
+if (c.status !== 'active') return;
+const last = c.messages[c.messages.length - 1];
+const lastAt = new Date(last ? last.at : c.started).getTime();
+if (lastAt >= cutoff) return;
+if (c.pinned) { skipped++; return; }
+c.status = 'closed';
+c.messages.push({ id: ++nextMsgId, sender: 'system', body: 'Chat auto-cleared after 24 hours of inactivity.', at: new Date().toISOString() });
+cleared++;
+});
+const activeTab = document.querySelector('.tab.is-active');
+if (activeTab) activeTab.click();
+const banner = document.getElementById('banner');
+if (banner && !document.getElementById('convoView').hidden) {
+banner.className = 'banner info';
+banner.textContent = '24h cleanup ran: ' + cleared + ' inactive chat' + (cleared === 1 ? '' : 's') + ' cleared, ' + skipped + ' pinned chat' + (skipped === 1 ? '' : 's') + ' protected.';
+banner.hidden = false;
+}
 });
 
 document.getElementById('sbReset').addEventListener('click', () => {
@@ -1738,16 +1831,16 @@ else if (scale > 1.01) { clampPan(); render(); }
 <script>
 (function() {
 "use strict";
-const cfg = {"syncUrl":"https://ultimatetechapp.com/support-desk/sync","chatUrl":"https://ultimatetechapp.com/support-desk/chat","messageUrl":"https://ultimatetechapp.com/support-desk/message","video":true,"csrf":"sandbox-csrf-token","maxBody":2000,"meId":3,"siteName":"Ultimate Tech App","icon":"","presets":window.__SANDBOX_PRESETS__ || []};
+const cfg = {"syncUrl":"https://ultimatetechapp.com/support-desk/sync","chatUrl":"https://ultimatetechapp.com/support-desk/chat","messageUrl":"https://ultimatetechapp.com/support-desk/message","video":true,"csrf":"sandbox-csrf-token","maxBody":2000,"maxPins":3,"meId":3,"siteName":"Ultimate Tech App","icon":"","presets":window.__SANDBOX_PRESETS__ || []};
 const byId = (id) => document.getElementById(id);
 const els = {
-main: byId('main'), list: byId('list'), searchWrap: byId('searchWrap'), search: byId('search'),
+main: byId('main'), list: byId('list'), searchWrap: byId('searchWrap'), search: byId('search'), pinBar: byId('pinBar'),
 convoEmpty: byId('convoEmpty'), convoView: byId('convoView'), convoName: byId('convoName'), convoSub: byId('convoSub'),
 convoAvatar: byId('convoAvatar'), banner: byId('banner'), messages: byId('messages'), hint: byId('hint'),
 composer: byId('composer'), input: byId('input'), fileInput: byId('fileInput'), sendBtn: byId('sendBtn'),
 attachWrap: byId('attachWrap'), attachBtn: byId('attachBtn'), attachMenu: byId('attachMenu'),
 attachUploadBtn: byId('attachUploadBtn'), attachSearch: byId('attachSearch'), attachList: byId('attachList'),
-preview: byId('preview'), claimBtn: byId('claimBtn'), releaseBtn: byId('releaseBtn'),
+preview: byId('preview'), claimBtn: byId('claimBtn'), pinBtn: byId('pinBtn'), releaseBtn: byId('releaseBtn'),
 closeBtn: byId('closeBtn'), infoBtn: byId('infoBtn'), backBtn: byId('backBtn'), card: byId('card'),
 cardEmpty: byId('cardEmpty'), cardInner: byId('cardInner'), onlineList: byId('onlineList'),
 soundBtn: byId('soundBtn'), notifyBtn: byId('notifyBtn'), signedOut: byId('signedOut'),
@@ -1763,7 +1856,7 @@ const media = window.ChatMedia;
 const state = {
 tab: 'waiting', chatId: null, chat: null, lastId: 0, search: '', timer: null, inFlight: false, again: false,
 failures: 0, stopped: false, sending: false, file: null, preset: null, firstSync: true,
-knownWaiting: new Set(), mineLast: {}, waitingCount: 0, flash: null, editCursor: 0, editing: null, videoJob: null,
+knownWaiting: new Set(), mineLast: {}, waitingCount: 0, pinnedCount: 0, flash: null, editCursor: 0, editing: null, videoJob: null,
 };
 let soundOn = true;
 try { soundOn = localStorage.getItem('desk_sound') !== 'off'; } catch (e) {}
@@ -1901,6 +1994,13 @@ state.stopped = true;
 clearTimeout(state.timer);
 els.signedOut.hidden = false;
 }
+function renderPinBar() {
+const show = state.tab === 'mine';
+els.pinBar.hidden = !show;
+if (!show) return;
+const max = cfg.maxPins || 3;
+els.pinBar.innerHTML = '<span><i class="fa-solid fa-thumbtack" aria-hidden="true"></i>Pinned <b>' + state.pinnedCount + ' / ' + max + '</b></span><span>Protected from 24h auto-clear</span>';
+}
 function applyGlobal(data) {
 document.querySelectorAll('[data-count]').forEach((node) => {
 node.textContent = data.counts[node.dataset.count] ?? 0;
@@ -1908,6 +2008,8 @@ node.textContent = data.counts[node.dataset.count] ?? 0;
 document.querySelector('.tab[data-tab="waiting"]').classList.toggle('has-waiting', data.counts.waiting > 0);
 state.waitingCount = data.counts.waiting;
 state.mineCount = data.counts.mine;
+state.pinnedCount = data.counts.pinned ?? 0;
+renderPinBar();
 updateTitle();
 const others = (data.online || []).filter((name) => name !== data.me.name);
 els.onlineList.textContent = others.length ? 'You, ' + others.join(', ') : 'Only you online';
@@ -1955,6 +2057,7 @@ const item = el('button', 'item');
 item.type = 'button';
 item.dataset.id = chat.id;
 if (chat.id === state.chatId) item.classList.add('is-current');
+if (chat.pinned) item.classList.add('is-pinned');
 const unread = chat.unread && chat.id !== state.chatId;
 if (unread) item.classList.add('is-unread');
 item.appendChild(el('span', 'avatar', initials(chat.customer)));
@@ -1965,6 +2068,10 @@ item.appendChild(el('span', 'item-preview', prefix + (chat.preview || '')));
 const side = el('span', 'item-side');
 if (unread) {
 side.appendChild(el('span', 'dot'));
+} else if (chat.pinned) {
+const badge = el('span', 'pill pinned');
+badge.innerHTML = '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Pinned';
+side.appendChild(badge);
 } else if (chat.status === 'waiting') {
 side.appendChild(el('span', 'pill waiting', 'Waiting ' + ago(chat.waiting_since)));
 } else if (chat.status === 'active') {
@@ -2031,7 +2138,7 @@ els.convoName.textContent = current.customer;
 els.convoAvatar.textContent = initials(current.customer);
 let sub = 'Started ' + formatTime(current.started);
 if (current.status === 'waiting') sub = 'Waiting for an agent · ' + sub;
-else if (current.status === 'active') sub = (current.agent_id === cfg.meId ? 'You are handling this chat' : current.agent + ' is handling this chat') + ' · ' + sub;
+else if (current.status === 'active') sub = (current.agent_id === cfg.meId ? 'You are handling this chat' : current.agent + ' is handling this chat') + (current.pinned ? ' · Pinned (won\'t auto-clear)' : '') + ' · ' + sub;
 else sub = 'Ended · ' + sub;
 els.convoSub.textContent = sub;
 (current.messages || []).forEach(renderMessage);
@@ -2072,7 +2179,13 @@ window.history.replaceState(null, '', url);
 function setActions(chat) {
 const status = chat ? chat.status : null;
 const mine = chat && chat.agent_id === cfg.meId;
+const pinned = !!(chat && chat.pinned);
 els.claimBtn.hidden = status !== 'waiting';
+els.pinBtn.hidden = !(status === 'active' && mine);
+els.pinBtn.classList.toggle('is-pinned', pinned);
+els.pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+els.pinBtn.innerHTML = pinned ? '<i class="fa-solid fa-thumbtack"></i> Pinned' : '<i class="fa-solid fa-thumbtack"></i> Pin';
+els.pinBtn.title = pinned ? 'Pinned — won\'t auto-clear after 24h of inactivity. Click to unpin.' : 'Pin this chat to prevent 24h inactivity auto-clear (max ' + (cfg.maxPins || 3) + ').';
 els.releaseBtn.hidden = !(status === 'active' && mine);
 els.closeBtn.hidden = !(status === 'waiting' || status === 'active');
 const canWrite = status === 'waiting' || (status === 'active' && mine);
@@ -2664,6 +2777,10 @@ sync();
 }
 }
 els.claimBtn.addEventListener('click', () => action('claim', els.claimBtn));
+els.pinBtn.addEventListener('click', () => {
+if (!state.chat) return;
+action(state.chat.pinned ? 'unpin' : 'pin', els.pinBtn);
+});
 const logoutForm = byId('logoutForm');
 logoutForm.addEventListener('submit', async (event) => {
 if (logoutForm.dataset.confirmed || !state.mineCount) return;
@@ -2680,18 +2797,20 @@ logoutForm.dataset.confirmed = '1';
 logoutForm.submit();
 });
 els.releaseBtn.addEventListener('click', async () => {
+const pinnedNote = state.chat && state.chat.pinned ? ' This will also unpin the chat.' : '';
 const ok = await confirmDialog({
 title: 'Hand this chat back?',
-text: 'It goes back to the waiting list and the other agents get an alert to pick it up.',
+text: 'It goes back to the waiting list and the other agents get an alert to pick it up.' + pinnedNote,
 ok: 'Hand back',
 icon: 'fa-solid fa-arrow-rotate-left',
 });
 if (ok) action('release', els.releaseBtn);
 });
 els.closeBtn.addEventListener('click', async () => {
+const pinnedNote = state.chat && state.chat.pinned ? ' This chat is pinned and will be unpinned when ended.' : '';
 const ok = await confirmDialog({
 title: 'End this chat?',
-text: 'The customer will see that the chat ended. They can start a new one any time from their dashboard.',
+text: 'The customer will see that the chat ended. They can start a new one any time from their dashboard.' + pinnedNote,
 ok: 'End chat',
 icon: 'fa-solid fa-circle-stop',
 danger: true,
@@ -2978,6 +3097,7 @@ node.classList.toggle('is-active', active);
 node.setAttribute('aria-selected', active ? 'true' : 'false');
 });
 els.searchWrap.hidden = tab !== 'closed';
+renderPinBar();
 els.list.textContent = '';
 if (!keepChat) closeConvo();
 sync();
