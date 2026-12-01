@@ -59,6 +59,19 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (url === '/logo.png') {
+    fs.readFile(path.join(DIR, 'logo.png'), (err, buf) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' });
+      res.end(buf);
+    });
+    return;
+  }
+
   res.writeHead(404, { 'Content-Type': 'text/plain' });
   res.end('Not found');
 });

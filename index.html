@@ -278,7 +278,7 @@ button { font: inherit; }
 <body>
 <header class="top">
 <div class="top-brand">
-<span class="logo-mark" aria-hidden="true">UT</span>
+<img src="./logo.png" alt="Ultimate Tech App">
 <span class="divider"></span>
 <strong>Support Desk</strong>
 </div>
@@ -1831,7 +1831,7 @@ else if (scale > 1.01) { clampPan(); render(); }
 <script>
 (function() {
 "use strict";
-const cfg = {"syncUrl":"https://ultimatetechapp.com/support-desk/sync","chatUrl":"https://ultimatetechapp.com/support-desk/chat","messageUrl":"https://ultimatetechapp.com/support-desk/message","video":true,"csrf":"sandbox-csrf-token","maxBody":2000,"maxPins":3,"meId":3,"siteName":"Ultimate Tech App","icon":"","presets":window.__SANDBOX_PRESETS__ || []};
+const cfg = {"syncUrl":"https://ultimatetechapp.com/support-desk/sync","chatUrl":"https://ultimatetechapp.com/support-desk/chat","messageUrl":"https://ultimatetechapp.com/support-desk/message","video":true,"csrf":"sandbox-csrf-token","maxBody":2000,"maxPins":3,"meId":3,"siteName":"Ultimate Tech App","icon":"","logo":"./logo.png","presets":window.__SANDBOX_PRESETS__ || []};
 const byId = (id) => document.getElementById(id);
 const els = {
 main: byId('main'), list: byId('list'), searchWrap: byId('searchWrap'), search: byId('search'), pinBar: byId('pinBar'),
@@ -2548,7 +2548,22 @@ ctx.arcTo(x, y + h, x, y, r);
 ctx.arcTo(x, y, x + w, y, r);
 ctx.closePath();
 }
-function buildSnapshotFile(record) {
+let logoPromise = null;
+function loadBrandLogo() {
+if (!cfg.logo) return Promise.resolve(null);
+if (!logoPromise) {
+logoPromise = new Promise((resolve) => {
+const img = new Image();
+img.crossOrigin = 'anonymous';
+img.onload = () => resolve(img);
+img.onerror = () => resolve(null);
+img.src = cfg.logo;
+});
+}
+return logoPromise;
+}
+async function buildSnapshotFile(record) {
+const logo = await loadBrandLogo();
 const dpr = 2;
 const W = 480;
 const pad = 28;
@@ -2556,13 +2571,14 @@ const facts = (record.facts || []).slice();
 const customerName = state.chat ? state.chat.customer : '';
 if (customerName) facts.unshift(['Customer', customerName]);
 const items = record.items || [];
-const headerH = 104;
+const brandH = 62;
+const headerH = 74;
 const titleH = 56;
 const rowH = 34;
-const factsH = facts.length * rowH + 16;
+const factsH = facts.length * rowH + 18;
 const itemsH = items.length ? (24 + items.length * 30 + 14) : 0;
 const footerH = 48;
-const H = pad + headerH + titleH + factsH + itemsH + footerH + pad;
+const H = pad + brandH + headerH + titleH + factsH + itemsH + footerH + pad;
 const canvas = document.createElement('canvas');
 canvas.width = W * dpr;
 canvas.height = H * dpr;
@@ -2580,27 +2596,48 @@ ctx.stroke();
 ctx.save();
 drawRoundedRect(ctx, cx, cy, cw, ch, 18);
 ctx.clip();
-const grad = ctx.createLinearGradient(cx, cy, cx + cw, cy + headerH);
+// Top brand bar with crisp logo
+const topGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy);
+topGrad.addColorStop(0, '#8d37e2');
+topGrad.addColorStop(1, '#6e1bb0');
+ctx.fillStyle = topGrad;
+ctx.fillRect(cx, cy, cw, 4);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(cx, cy + 4, cw, brandH - 4);
+if (logo && logo.naturalWidth && logo.naturalHeight) {
+const lh = 34;
+const lw = Math.min(140, (logo.naturalWidth / logo.naturalHeight) * lh);
+ctx.drawImage(logo, cx + 22, cy + 4 + (brandH - 4 - lh) / 2, lw, lh);
+} else {
+ctx.fillStyle = '#1e1b2e';
+ctx.font = '700 15px Outfit, Poppins, system-ui, sans-serif';
+ctx.fillText(cfg.siteName || 'Ultimate Tech App', cx + 22, cy + 38);
+}
+ctx.fillStyle = '#6b6880';
+ctx.font = '600 11px Poppins, system-ui, sans-serif';
+ctx.textAlign = 'right';
+ctx.fillText('SUPPORT SNAPSHOT', cx + cw - 22, cy + 37);
+ctx.textAlign = 'left';
+// Purple gradient record banner
+const hy = cy + brandH;
+const grad = ctx.createLinearGradient(cx, hy, cx + cw, hy + headerH);
 grad.addColorStop(0, '#8d37e2');
 grad.addColorStop(1, '#6e1bb0');
 ctx.fillStyle = grad;
-ctx.fillRect(cx, cy, cw, headerH);
+ctx.fillRect(cx, hy, cw, headerH);
 ctx.fillStyle = 'rgba(255,255,255,0.78)';
 ctx.font = '600 11px Poppins, system-ui, sans-serif';
-ctx.fillText((cfg.siteName || 'Ultimate Tech App').toUpperCase(), cx + 22, cy + 34);
+ctx.fillText('VERIFIED RECORD', cx + 22, hy + 27);
 ctx.fillStyle = '#ffffff';
-ctx.font = '700 20px Outfit, Poppins, system-ui, sans-serif';
-ctx.fillText(fitCanvasText(ctx, record.kind || 'Receipt', cw - 150), cx + 22, cy + 64);
-ctx.fillStyle = 'rgba(255,255,255,0.82)';
-ctx.font = '400 12px Poppins, system-ui, sans-serif';
-ctx.fillText('Support Desk Snapshot', cx + 22, cy + 84);
+ctx.font = '700 19px Outfit, Poppins, system-ui, sans-serif';
+ctx.fillText(fitCanvasText(ctx, record.kind || 'Receipt', cw - 160), cx + 22, hy + 53);
 const tone = statusPalette(record.status);
 const badgeText = String(record.status || 'Info');
 ctx.font = '600 12px Poppins, system-ui, sans-serif';
 const bw = Math.min(130, ctx.measureText(badgeText).width + 22);
 const bh = 26;
 const bx = cx + cw - 22 - bw;
-const by = cy + 38;
+const by = hy + (headerH - bh) / 2;
 drawRoundedRect(ctx, bx, by, bw, bh, 13);
 ctx.fillStyle = tone.bg;
 ctx.fill();
@@ -2608,7 +2645,23 @@ ctx.fillStyle = tone.fg;
 ctx.textAlign = 'center';
 ctx.fillText(fitCanvasText(ctx, badgeText, bw - 14), bx + bw / 2, by + 17);
 ctx.textAlign = 'left';
-let y = cy + headerH + 34;
+// Subtle transparent logo watermark in receipt body background
+const bodyTop = hy + headerH;
+const bodyHeight = ch - brandH - headerH - footerH;
+if (logo && logo.naturalWidth && logo.naturalHeight) {
+ctx.save();
+ctx.beginPath();
+ctx.rect(cx, bodyTop, cw, bodyHeight);
+ctx.clip();
+const wmW = cw * 0.72;
+const wmH = wmW * (logo.naturalHeight / logo.naturalWidth);
+ctx.translate(cx + cw / 2, bodyTop + bodyHeight / 2);
+ctx.rotate(-14 * Math.PI / 180);
+ctx.globalAlpha = 0.08;
+ctx.drawImage(logo, -wmW / 2, -wmH / 2, wmW, wmH);
+ctx.restore();
+}
+let y = bodyTop + 34;
 ctx.fillStyle = '#1e1b2e';
 ctx.font = '700 17px Outfit, Poppins, system-ui, sans-serif';
 ctx.fillText(fitCanvasText(ctx, record.title || '', cw - 44), cx + 22, y);
