@@ -72,9 +72,9 @@ button { font: inherit; }
 .pill.closed { background: #f1f5f9; color: #64748b; }
 .item.is-pinned { border-color: rgba(141, 55, 226, .18); background: #fcfaff; }
 .item.is-pinned.is-current { background: var(--primary-soft); border-color: rgba(141, 55, 226, .3); }
-.pin-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; font-size: .74rem; color: var(--muted); background: #faf8ff; border-bottom: 1px solid var(--line); }
-.pin-bar b { color: var(--primary); font-weight: 600; }
-.pin-bar i { color: var(--primary); margin-right: 5px; }
+.toast { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 95; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 999px; background: #1e1b2e; color: #fff; font-size: .82rem; font-weight: 500; box-shadow: 0 14px 36px rgba(15, 10, 35, .28); animation: toast-in .18s ease-out; pointer-events: none; }
+.toast i { color: #fbbf24; flex-shrink: 0; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .empty-list { text-align: center; color: var(--muted); padding: 48px 20px; font-size: .86rem; line-height: 1.6; }
 .empty-list i { font-size: 1.8rem; color: #cfc6de; display: block; margin-bottom: 10px; }
 .convo { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); }
@@ -310,7 +310,6 @@ button { font: inherit; }
 <label class="sr-only" for="search">Search ended chats</label>
 <input type="search" id="search" placeholder="Search by username or email">
 </div>
-<div class="pin-bar" id="pinBar" hidden></div>
 <div class="list" id="list"></div>
 </aside>
 <section class="convo" id="convo" aria-live="polite">
@@ -401,6 +400,7 @@ button { font: inherit; }
 <button type="button" class="btn primary" id="sbRelogin">Log in again (Sandbox)</button>
 </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <!-- SANDBOX CONTROLS (REMOVE BEFORE DEPLOYING) -->
 <div class="sb-bar is-collapsed" id="sbBar" aria-label="Sandbox controls">
@@ -1045,7 +1045,7 @@ return jsonResponse({ message: 'Only active chats you are handling can be pinned
 if (!c.pinned) {
 const currentPins = db.chats.filter(x => x.status === 'active' && x.agent_id === ME.id && x.pinned).length;
 if (currentPins >= MAX_PINS) {
-return jsonResponse({ message: 'You can pin up to ' + MAX_PINS + ' chats at a time. Unpin another chat first.' }, 422);
+return jsonResponse({ message: 'Maximum number of pinned chats reached' }, 422);
 }
 c.pinned = true;
 }
@@ -1839,7 +1839,7 @@ else if (scale > 1.01) { clampPan(); render(); }
 const cfg = {"syncUrl":"https://ultimatetechapp.com/support-desk/sync","chatUrl":"https://ultimatetechapp.com/support-desk/chat","messageUrl":"https://ultimatetechapp.com/support-desk/message","video":true,"csrf":"sandbox-csrf-token","maxBody":2000,"maxPins":3,"meId":3,"siteName":"Ultimate Tech App","icon":"","logo":"./logo.png","presets":window.__SANDBOX_PRESETS__ || []};
 const byId = (id) => document.getElementById(id);
 const els = {
-main: byId('main'), list: byId('list'), searchWrap: byId('searchWrap'), search: byId('search'), pinBar: byId('pinBar'),
+main: byId('main'), list: byId('list'), searchWrap: byId('searchWrap'), search: byId('search'), toast: byId('toast'),
 convoEmpty: byId('convoEmpty'), convoView: byId('convoView'), convoName: byId('convoName'), convoSub: byId('convoSub'),
 convoAvatar: byId('convoAvatar'), banner: byId('banner'), messages: byId('messages'), hint: byId('hint'),
 composer: byId('composer'), input: byId('input'), fileInput: byId('fileInput'), sendBtn: byId('sendBtn'),
@@ -1999,12 +1999,14 @@ state.stopped = true;
 clearTimeout(state.timer);
 els.signedOut.hidden = false;
 }
-function renderPinBar() {
-const show = state.tab === 'mine';
-els.pinBar.hidden = !show;
-if (!show) return;
-const max = cfg.maxPins || 3;
-els.pinBar.innerHTML = '<span><i class="fa-solid fa-thumbtack" aria-hidden="true"></i>Pinned <b>' + state.pinnedCount + ' / ' + max + '</b></span><span>Protected from 24h auto-clear</span>';
+let toastTimer = null;
+function showToast(text) {
+if (!els.toast || !text) return;
+clearTimeout(toastTimer);
+els.toast.innerHTML = '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i>';
+els.toast.appendChild(document.createTextNode(text));
+els.toast.hidden = false;
+toastTimer = setTimeout(() => { els.toast.hidden = true; }, 3200);
 }
 function applyGlobal(data) {
 document.querySelectorAll('[data-count]').forEach((node) => {
@@ -2014,7 +2016,6 @@ document.querySelector('.tab[data-tab="waiting"]').classList.toggle('has-waiting
 state.waitingCount = data.counts.waiting;
 state.mineCount = data.counts.mine;
 state.pinnedCount = data.counts.pinned ?? 0;
-renderPinBar();
 updateTitle();
 const others = (data.online || []).filter((name) => name !== data.me.name);
 els.onlineList.textContent = others.length ? 'You, ' + others.join(', ') : 'Only you online';
@@ -2828,7 +2829,10 @@ try {
 await post(path, body);
 if (path.indexOf('claim') === 0 && state.tab === 'waiting') switchTab('mine', true);
 } catch (e) {
-if (e.message !== 'signed out') showBanner('error', e.message);
+if (e.message !== 'signed out') {
+if (path === 'pin' && e.status === 422) showToast(e.message);
+else showBanner('error', e.message);
+}
 } finally {
 button.disabled = false;
 sync();
@@ -2837,6 +2841,10 @@ sync();
 els.claimBtn.addEventListener('click', () => action('claim', els.claimBtn));
 els.pinBtn.addEventListener('click', () => {
 if (!state.chat) return;
+if (!state.chat.pinned && state.pinnedCount >= (cfg.maxPins || 3)) {
+showToast('Maximum number of pinned chats reached');
+return;
+}
 action(state.chat.pinned ? 'unpin' : 'pin', els.pinBtn);
 });
 const logoutForm = byId('logoutForm');
@@ -3155,7 +3163,6 @@ node.classList.toggle('is-active', active);
 node.setAttribute('aria-selected', active ? 'true' : 'false');
 });
 els.searchWrap.hidden = tab !== 'closed';
-renderPinBar();
 els.list.textContent = '';
 if (!keepChat) closeConvo();
 sync();
