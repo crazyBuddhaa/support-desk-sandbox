@@ -2399,32 +2399,185 @@ list.appendChild(item);
 hit.appendChild(list);
 }
 const actions = el('div', 'hit-actions');
-const use = el('button', 'mini primary');
-use.type = 'button';
-use.innerHTML = '<i class="fa-solid fa-reply"></i>';
-use.appendChild(document.createTextNode(' Use in reply'));
-use.title = 'Put a ready answer in the reply box. You can edit it before sending.';
-use.addEventListener('click', () => useInReply(r.reply));
-actions.appendChild(use);
+const snap = el('button', 'mini primary');
+snap.type = 'button';
+snap.innerHTML = '<i class="fa-regular fa-image"></i>';
+snap.appendChild(document.createTextNode(' Share snapshot'));
+snap.title = 'Attach this receipt as an image snapshot to the chat.';
+snap.addEventListener('click', () => shareSnapshot(r, snap));
+actions.appendChild(snap);
 hit.appendChild(actions);
 ui.results.appendChild(hit);
 });
 if (capped) ui.results.appendChild(el('div', 'none', 'Showing the latest matches. Type more of the reference to narrow it down.'));
 ui.wrap.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
-function useInReply(text) {
-if (!text) return;
+function statusPalette(text) {
+const lower = (text || '').toLowerCase();
+if (/rejected|unpaid|refunded|expired|not paid/.test(lower)) return { bg: '#fee2e2', fg: '#b91c1c' };
+if (/successful|paid|code received/.test(lower)) return { bg: '#dcfce7', fg: '#15803d' };
+if (/pending|waiting/.test(lower)) return { bg: '#fef3c7', fg: '#b45309' };
+return { bg: '#f1f5f9', fg: '#64748b' };
+}
+function fitCanvasText(ctx, text, maxWidth) {
+const str = String(text || '');
+if (ctx.measureText(str).width <= maxWidth) return str;
+let out = str;
+while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+return out + '…';
+}
+function drawRoundedRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+function buildSnapshotFile(record) {
+const dpr = 2;
+const W = 480;
+const pad = 28;
+const facts = (record.facts || []).slice();
+const customerName = state.chat ? state.chat.customer : '';
+if (customerName) facts.unshift(['Customer', customerName]);
+const items = record.items || [];
+const headerH = 104;
+const titleH = 56;
+const rowH = 34;
+const factsH = facts.length * rowH + 16;
+const itemsH = items.length ? (24 + items.length * 30 + 14) : 0;
+const footerH = 48;
+const H = pad + headerH + titleH + factsH + itemsH + footerH + pad;
+const canvas = document.createElement('canvas');
+canvas.width = W * dpr;
+canvas.height = H * dpr;
+const ctx = canvas.getContext('2d');
+ctx.scale(dpr, dpr);
+ctx.fillStyle = '#f6f4fa';
+ctx.fillRect(0, 0, W, H);
+const cx = 18, cy = 18, cw = W - 36, ch = H - 36;
+drawRoundedRect(ctx, cx, cy, cw, ch, 18);
+ctx.fillStyle = '#ffffff';
+ctx.fill();
+ctx.strokeStyle = '#ebe6f3';
+ctx.lineWidth = 1.5;
+ctx.stroke();
+ctx.save();
+drawRoundedRect(ctx, cx, cy, cw, ch, 18);
+ctx.clip();
+const grad = ctx.createLinearGradient(cx, cy, cx + cw, cy + headerH);
+grad.addColorStop(0, '#8d37e2');
+grad.addColorStop(1, '#6e1bb0');
+ctx.fillStyle = grad;
+ctx.fillRect(cx, cy, cw, headerH);
+ctx.fillStyle = 'rgba(255,255,255,0.78)';
+ctx.font = '600 11px Poppins, system-ui, sans-serif';
+ctx.fillText((cfg.siteName || 'Ultimate Tech App').toUpperCase(), cx + 22, cy + 34);
+ctx.fillStyle = '#ffffff';
+ctx.font = '700 20px Outfit, Poppins, system-ui, sans-serif';
+ctx.fillText(fitCanvasText(ctx, record.kind || 'Receipt', cw - 150), cx + 22, cy + 64);
+ctx.fillStyle = 'rgba(255,255,255,0.82)';
+ctx.font = '400 12px Poppins, system-ui, sans-serif';
+ctx.fillText('Support Desk Snapshot', cx + 22, cy + 84);
+const tone = statusPalette(record.status);
+const badgeText = String(record.status || 'Info');
+ctx.font = '600 12px Poppins, system-ui, sans-serif';
+const bw = Math.min(130, ctx.measureText(badgeText).width + 22);
+const bh = 26;
+const bx = cx + cw - 22 - bw;
+const by = cy + 38;
+drawRoundedRect(ctx, bx, by, bw, bh, 13);
+ctx.fillStyle = tone.bg;
+ctx.fill();
+ctx.fillStyle = tone.fg;
+ctx.textAlign = 'center';
+ctx.fillText(fitCanvasText(ctx, badgeText, bw - 14), bx + bw / 2, by + 17);
+ctx.textAlign = 'left';
+let y = cy + headerH + 34;
+ctx.fillStyle = '#1e1b2e';
+ctx.font = '700 17px Outfit, Poppins, system-ui, sans-serif';
+ctx.fillText(fitCanvasText(ctx, record.title || '', cw - 44), cx + 22, y);
+y += 18;
+ctx.strokeStyle = '#ebe6f3';
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(cx + 22, y);
+ctx.lineTo(cx + cw - 22, y);
+ctx.stroke();
+y += 28;
+facts.forEach(([label, value]) => {
+ctx.fillStyle = '#6b6880';
+ctx.font = '500 13px Poppins, system-ui, sans-serif';
+ctx.fillText(String(label || ''), cx + 22, y);
+ctx.fillStyle = '#1e1b2e';
+ctx.font = '600 13px Poppins, system-ui, sans-serif';
+ctx.textAlign = 'right';
+ctx.fillText(fitCanvasText(ctx, value || '', cw - 150), cx + cw - 22, y);
+ctx.textAlign = 'left';
+y += rowH;
+});
+if (items.length) {
+y -= 6;
+ctx.save();
+ctx.setLineDash([5, 5]);
+ctx.strokeStyle = '#dcd4eb';
+ctx.beginPath();
+ctx.moveTo(cx + 22, y);
+ctx.lineTo(cx + cw - 22, y);
+ctx.stroke();
+ctx.restore();
+y += 22;
+ctx.fillStyle = '#6b6880';
+ctx.font = '600 11px Poppins, system-ui, sans-serif';
+ctx.fillText('ITEMS', cx + 22, y);
+y += 22;
+items.forEach(([name, price]) => {
+ctx.fillStyle = '#1e1b2e';
+ctx.font = '500 13px Poppins, system-ui, sans-serif';
+ctx.fillText(fitCanvasText(ctx, name || '', cw - 130), cx + 22, y);
+ctx.fillStyle = '#6b6880';
+ctx.font = '600 13px Poppins, system-ui, sans-serif';
+ctx.textAlign = 'right';
+ctx.fillText(String(price || ''), cx + cw - 22, y);
+ctx.textAlign = 'left';
+y += 30;
+});
+}
+const fy = cy + ch - 34;
+ctx.fillStyle = '#faf8ff';
+ctx.fillRect(cx, fy - 12, cw, 46);
+ctx.fillStyle = '#6b6880';
+ctx.font = '400 11px Poppins, system-ui, sans-serif';
+ctx.fillText('Generated ' + new Date().toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), cx + 22, fy + 14);
+ctx.restore();
+const slug = String(record.title || record.kind || 'receipt').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'receipt';
+return new Promise((resolve, reject) => {
+canvas.toBlob((blob) => {
+if (!blob) return reject(new Error('Could not create snapshot.'));
+resolve(new File([blob], 'snapshot-' + slug + '.png', { type: 'image/png' }));
+}, 'image/png');
+});
+}
+async function shareSnapshot(record, button) {
+if (!record) return;
 if (els.input.disabled) {
 showBanner('error', state.chat && state.chat.status === 'closed' ? 'This chat has ended, so you can\'t reply.' : 'Pick up a chat to reply.');
 return;
 }
+if (button) button.disabled = true;
+try {
 stopEditing(true);
-const current = els.input.value.replace(/\s+$/, '');
-els.input.value = current ? current + '\n\n' + text : text;
-autosize();
+const file = await buildSnapshotFile(record);
+setFile(file);
 els.card.classList.remove('is-open');
 els.input.focus();
-els.input.setSelectionRange(els.input.value.length, els.input.value.length);
+} catch (e) {
+showBanner('error', 'Could not create the receipt snapshot. Try again.');
+} finally {
+if (button) button.disabled = false;
+}
 }
 let dialogResolve = null;
 let dialogReturn = null;
