@@ -78,7 +78,10 @@ button { font: inherit; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .empty-list { text-align: center; color: var(--muted); padding: 48px 20px; font-size: .86rem; line-height: 1.6; }
 .empty-list i { font-size: 1.8rem; color: #cfc6de; display: block; margin-bottom: 10px; }
-.convo { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); }
+.convo { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); position: relative; }
+.drop-overlay { position: absolute; inset: 12px; z-index: 40; border: 2px dashed var(--primary); border-radius: 18px; background: rgba(243, 233, 254, .92); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--primary); font-weight: 600; font-size: .95rem; pointer-events: none; text-align: center; padding: 20px; }
+.drop-overlay i { font-size: 2rem; }
+.drop-overlay small { font-size: .78rem; font-weight: 500; color: var(--muted); }
 .convo-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted); padding: 24px; }
 .convo-empty .art { width: 84px; height: 84px; border-radius: 26px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-size: 2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(141, 55, 226, .3); margin-bottom: 18px; }
 .convo-empty h2 { font-family: 'Outfit', sans-serif; color: var(--ink); margin: 0 0 6px; font-size: 1.35rem; }
@@ -321,7 +324,12 @@ button { font: inherit; }
 <h2>Pick a chat to start</h2>
 <p>New chats show up under Waiting. Pick one up and it moves to Mine, so the rest of the team knows you have it.</p>
 </div>
-<div id="convoView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div id="convoView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;position:relative">
+<div class="drop-overlay" id="dropOverlay" hidden>
+<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+<span>Drop image or video to attach</span>
+<small>JPG, PNG, WEBP (up to 5 MB) or Video</small>
+</div>
 <div class="convo-head">
 <button type="button" class="icon-btn back" id="backBtn" aria-label="Back to chats"><i class="fa-solid fa-arrow-left"></i></button>
 <span class="avatar" id="convoAvatar" aria-hidden="true"></span>
@@ -2691,7 +2699,7 @@ const customerName = state.chat ? state.chat.customer : '';
 if (customerName) facts.unshift(['Customer', customerName]);
 const items = record.items || [];
 const brandH = 62;
-const headerH = 74;
+const headerH = 58;
 const titleH = 56;
 const rowH = 34;
 const factsH = facts.length * rowH + 18;
@@ -2744,12 +2752,9 @@ grad.addColorStop(0, '#8d37e2');
 grad.addColorStop(1, '#6e1bb0');
 ctx.fillStyle = grad;
 ctx.fillRect(cx, hy, cw, headerH);
-ctx.fillStyle = 'rgba(255,255,255,0.78)';
-ctx.font = '600 11px Poppins, system-ui, sans-serif';
-ctx.fillText('VERIFIED RECORD', cx + 22, hy + 27);
 ctx.fillStyle = '#ffffff';
 ctx.font = '700 19px Outfit, Poppins, system-ui, sans-serif';
-ctx.fillText(fitCanvasText(ctx, record.kind || 'Receipt', cw - 160), cx + 22, hy + 53);
+ctx.fillText(fitCanvasText(ctx, record.kind || 'Receipt', cw - 160), cx + 22, hy + 36);
 const tone = statusPalette(record.status);
 const badgeText = String(record.status || 'Info');
 ctx.font = '600 12px Poppins, system-ui, sans-serif';
@@ -3230,12 +3235,61 @@ stopEditing(true);
 }
 });
 byId('cancelEdit').addEventListener('click', () => { stopEditing(true); els.input.focus(); });
-els.input.addEventListener('paste', (event) => {
-if (state.editing) return;
-const items = event.clipboardData ? Array.from(event.clipboardData.items) : [];
-const item = items.find((entry) => entry.kind === 'file' && entry.type.indexOf('image/') === 0);
-const file = item ? item.getAsFile() : null;
-if (file) { event.preventDefault(); setFile(file); }
+function extractMediaFile(dataTransfer) {
+if (!dataTransfer) return null;
+const items = dataTransfer.items ? Array.from(dataTransfer.items) : [];
+const mediaItem = items.find((entry) => entry.kind === 'file' && (entry.type.indexOf('image/') === 0 || (cfg.video && entry.type.indexOf('video/') === 0)));
+if (mediaItem) return mediaItem.getAsFile();
+const files = dataTransfer.files ? Array.from(dataTransfer.files) : [];
+return files.find((f) => (f.type || '').indexOf('image/') === 0 || isVideoFile(f)) || files[0] || null;
+}
+function canAttachNow() {
+return !!state.chatId && !els.convoView.hidden && !els.input.disabled && !state.editing;
+}
+document.addEventListener('paste', (event) => {
+if (!canAttachNow()) return;
+const target = event.target;
+if (target && target !== els.input && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+const file = extractMediaFile(event.clipboardData);
+if (file) {
+event.preventDefault();
+setFile(file);
+els.input.focus();
+}
+});
+const dropOverlay = byId('dropOverlay');
+let dragDepth = 0;
+function hasDraggedFiles(event) {
+const types = event.dataTransfer && event.dataTransfer.types;
+return !!(types && Array.from(types).indexOf('Files') !== -1);
+}
+els.convoView.addEventListener('dragenter', (event) => {
+if (!canAttachNow() || !hasDraggedFiles(event)) return;
+event.preventDefault();
+dragDepth++;
+dropOverlay.hidden = false;
+});
+els.convoView.addEventListener('dragover', (event) => {
+if (!canAttachNow() || !hasDraggedFiles(event)) return;
+event.preventDefault();
+event.dataTransfer.dropEffect = 'copy';
+});
+els.convoView.addEventListener('dragleave', (event) => {
+if (!dragDepth) return;
+event.preventDefault();
+dragDepth = Math.max(0, dragDepth - 1);
+if (dragDepth === 0) dropOverlay.hidden = true;
+});
+els.convoView.addEventListener('drop', (event) => {
+dragDepth = 0;
+dropOverlay.hidden = true;
+if (!canAttachNow() || !hasDraggedFiles(event)) return;
+event.preventDefault();
+const file = extractMediaFile(event.dataTransfer);
+if (file) {
+setFile(file);
+els.input.focus();
+}
 });
 els.fileInput.addEventListener('change', () => {
 if (els.fileInput.files[0] && !state.editing) setFile(els.fileInput.files[0]);
