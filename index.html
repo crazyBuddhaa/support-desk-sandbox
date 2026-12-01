@@ -239,11 +239,14 @@ button { font: inherit; }
 .icon-btn:focus-visible, .btn:focus-visible, .tab:focus-visible, .item:focus-visible, .send:focus-visible, .logout:focus-visible { outline: 3px solid rgba(141, 55, 226, .35); outline-offset: 2px; }
 
 /* === SANDBOX TOOLBAR (REMOVE BEFORE DEPLOYING) === */
-.sb-bar { position: fixed; left: 14px; bottom: 14px; z-index: 90; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px; background: #1e1b2e; color: #fff; box-shadow: 0 12px 30px rgba(15, 10, 35, .28); font-size: .74rem; }
-.sb-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(141, 55, 226, .35); color: #e9d5ff; font-weight: 600; letter-spacing: .02em; }
-.sb-btn { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .72rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sb-bar { position: fixed; left: 12px; bottom: 12px; z-index: 90; display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 176px; padding: 8px; border-radius: 16px; background: #1e1b2e; color: #fff; box-shadow: 0 12px 30px rgba(15, 10, 35, .28); font-size: .74rem; }
+.sb-bar.is-collapsed { width: auto; padding: 5px; border-radius: 999px; }
+.sb-badge { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 10px; border-radius: 10px; background: rgba(141, 55, 226, .35); color: #e9d5ff; font-weight: 600; letter-spacing: .02em; }
+.sb-btn { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; border-radius: 10px; padding: 7px 10px; font: inherit; font-size: .73rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .sb-btn:hover { background: rgba(255,255,255,.18); }
-.sb-toggle { width: 28px; height: 28px; padding: 0; justify-content: center; }
+.sb-toggle { justify-content: center; border-radius: 10px; }
+.sb-bar.is-collapsed .sb-toggle { width: 32px; height: 32px; padding: 0; border-radius: 999px; border-color: transparent; background: rgba(141, 55, 226, .35); color: #e9d5ff; }
+.sb-bar.is-collapsed .sb-toggle:hover { background: rgba(141, 55, 226, .55); color: #fff; }
 .sb-bar.is-collapsed .sb-item { display: none; }
 
 @media (max-width: 1199px) {
@@ -400,13 +403,13 @@ button { font: inherit; }
 </div>
 
 <!-- SANDBOX CONTROLS (REMOVE BEFORE DEPLOYING) -->
-<div class="sb-bar" id="sbBar" aria-label="Sandbox controls">
+<div class="sb-bar is-collapsed" id="sbBar" aria-label="Sandbox controls">
 <span class="sb-badge sb-item"><i class="fa-solid fa-flask"></i> Sandbox</span>
 <button type="button" class="sb-btn sb-item" id="sbNewChat" title="Simulate a new customer entering Waiting"><i class="fa-solid fa-user-plus"></i> + Incoming chat</button>
 <button type="button" class="sb-btn sb-item" id="sbReply" title="Simulate a customer reply in the active chat"><i class="fa-solid fa-comment-dots"></i> + Customer reply</button>
 <button type="button" class="sb-btn sb-item" id="sbCleanup" title="Simulate 24h inactivity auto-clear (skips pinned chats)"><i class="fa-solid fa-broom"></i> Run 24h cleanup</button>
 <button type="button" class="sb-btn sb-item" id="sbReset" title="Reset mock data"><i class="fa-solid fa-rotate-right"></i> Reset</button>
-<button type="button" class="sb-btn sb-toggle" id="sbToggle" title="Collapse/expand sandbox bar" aria-label="Toggle sandbox controls"><i class="fa-solid fa-chevron-left"></i></button>
+<button type="button" class="sb-btn sb-toggle" id="sbToggle" title="Open sandbox controls" aria-label="Toggle sandbox controls" aria-expanded="false"><i class="fa-solid fa-flask"></i></button>
 </div>
 
 <style>
@@ -1221,7 +1224,9 @@ const sbBar = document.getElementById('sbBar');
 const sbToggle = document.getElementById('sbToggle');
 sbToggle.addEventListener('click', () => {
 const collapsed = sbBar.classList.toggle('is-collapsed');
-sbToggle.innerHTML = collapsed ? '<i class="fa-solid fa-flask"></i>' : '<i class="fa-solid fa-chevron-left"></i>';
+sbToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+sbToggle.title = collapsed ? 'Open sandbox controls' : 'Close sandbox controls';
+sbToggle.innerHTML = collapsed ? '<i class="fa-solid fa-flask"></i>' : '<i class="fa-solid fa-xmark"></i> Close';
 });
 });
 })();
