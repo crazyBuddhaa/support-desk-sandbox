@@ -53,9 +53,10 @@ button { font: inherit; }
 .search input { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; font-size: .84rem; outline: none; background: var(--canvas); }
 .search input:focus { border-color: rgba(141, 55, 226, .5); background: #fff; }
 .list { flex: 1; overflow-y: auto; padding: 8px; }
-.item { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 4px 10px; cursor: pointer; color: inherit; align-items: center; }
+.item { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 4px 10px; cursor: pointer; color: inherit; align-items: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .12s ease, background .12s ease; }
 .item + .item { margin-top: 2px; }
 .item:hover { background: var(--canvas); }
+.item.is-pressing { transform: scale(.985); background: var(--primary-soft); }
 .item.is-current { background: var(--primary-soft); border-color: rgba(141, 55, 226, .2); }
 .item .avatar { grid-row: span 2; width: 38px; height: 38px; background: #efe9f8; color: var(--primary); }
 .item-name { font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -328,7 +329,6 @@ button { font: inherit; }
 </div>
 <div class="actions">
 <button type="button" class="btn primary" id="claimBtn"><i class="fa-solid fa-hand"></i> Pick up</button>
-<button type="button" class="btn" id="pinBtn" hidden><i class="fa-solid fa-thumbtack"></i> Pin</button>
 <button type="button" class="btn" id="releaseBtn"><i class="fa-solid fa-arrow-rotate-left"></i> Hand back</button>
 <button type="button" class="btn danger" id="closeBtn"><i class="fa-solid fa-circle-stop"></i> End chat</button>
 <button type="button" class="btn btn-info" id="infoBtn"><i class="fa-regular fa-id-card"></i> Customer</button>
@@ -1845,7 +1845,7 @@ convoAvatar: byId('convoAvatar'), banner: byId('banner'), messages: byId('messag
 composer: byId('composer'), input: byId('input'), fileInput: byId('fileInput'), sendBtn: byId('sendBtn'),
 attachWrap: byId('attachWrap'), attachBtn: byId('attachBtn'), attachMenu: byId('attachMenu'),
 attachUploadBtn: byId('attachUploadBtn'), attachSearch: byId('attachSearch'), attachList: byId('attachList'),
-preview: byId('preview'), claimBtn: byId('claimBtn'), pinBtn: byId('pinBtn'), releaseBtn: byId('releaseBtn'),
+preview: byId('preview'), claimBtn: byId('claimBtn'), releaseBtn: byId('releaseBtn'),
 closeBtn: byId('closeBtn'), infoBtn: byId('infoBtn'), backBtn: byId('backBtn'), card: byId('card'),
 cardEmpty: byId('cardEmpty'), cardInner: byId('cardInner'), onlineList: byId('onlineList'),
 soundBtn: byId('soundBtn'), notifyBtn: byId('notifyBtn'), signedOut: byId('signedOut'),
@@ -2043,6 +2043,22 @@ state.mineLast[chat.id] = chat.last;
 });
 if (ping) chime();
 }
+async function togglePinChat(chat) {
+if (!chat || chat.status !== 'active' || chat.agent_id !== cfg.meId) return;
+if (!chat.pinned && state.pinnedCount >= (cfg.maxPins || 3)) {
+showToast('Maximum number of pinned chats reached');
+return;
+}
+const verb = chat.pinned ? 'unpin' : 'pin';
+try {
+await postTo(cfg.chatUrl + '/' + chat.id + '/' + verb);
+showToast(verb === 'pin' ? 'Chat pinned' : 'Chat unpinned');
+} catch (e) {
+if (e.message !== 'signed out') showToast(e.message);
+} finally {
+sync();
+}
+}
 function renderList(chats) {
 const scroll = els.list.scrollTop;
 els.list.textContent = '';
@@ -2072,12 +2088,17 @@ item.appendChild(el('span', 'item-time', ago(chat.at)));
 const prefix = chat.from === 'agent' ? 'Agent: ' : '';
 item.appendChild(el('span', 'item-preview', prefix + (chat.preview || '')));
 const side = el('span', 'item-side');
-if (unread) {
-side.appendChild(el('span', 'dot'));
-} else if (chat.pinned) {
+if (chat.pinned) {
 const badge = el('span', 'pill pinned');
 badge.innerHTML = '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Pinned';
 side.appendChild(badge);
+if (unread) {
+const dot = el('span', 'dot');
+dot.style.marginLeft = '6px';
+side.appendChild(dot);
+}
+} else if (unread) {
+side.appendChild(el('span', 'dot'));
 } else if (chat.status === 'waiting') {
 side.appendChild(el('span', 'pill waiting', 'Waiting ' + ago(chat.waiting_since)));
 } else if (chat.status === 'active') {
@@ -2086,7 +2107,49 @@ side.appendChild(el('span', 'pill ' + (chat.agent_id === cfg.meId ? 'mine' : 'ot
 side.appendChild(el('span', 'pill closed', 'Ended'));
 }
 item.appendChild(side);
-item.addEventListener('click', () => openChat(chat.id));
+const canPin = state.tab === 'mine' && chat.status === 'active' && chat.agent_id === cfg.meId;
+let longPressed = false;
+if (canPin) {
+item.title = chat.pinned ? 'Long press to unpin' : 'Long press to pin';
+let pressTimer = null, hintTimer = null, startX = 0, startY = 0;
+const cancelPress = () => {
+clearTimeout(pressTimer);
+clearTimeout(hintTimer);
+pressTimer = null;
+hintTimer = null;
+item.classList.remove('is-pressing');
+};
+item.addEventListener('pointerdown', (event) => {
+if (event.pointerType === 'mouse' && event.button !== 0) return;
+longPressed = false;
+startX = event.clientX;
+startY = event.clientY;
+cancelPress();
+hintTimer = setTimeout(() => item.classList.add('is-pressing'), 120);
+pressTimer = setTimeout(() => {
+longPressed = true;
+cancelPress();
+if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
+togglePinChat(chat);
+}, 500);
+});
+item.addEventListener('pointermove', (event) => {
+if (!pressTimer) return;
+if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) cancelPress();
+});
+item.addEventListener('pointerup', cancelPress);
+item.addEventListener('pointercancel', cancelPress);
+item.addEventListener('pointerleave', cancelPress);
+item.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+item.addEventListener('click', (event) => {
+if (longPressed) {
+longPressed = false;
+event.preventDefault();
+return;
+}
+openChat(chat.id);
+});
 els.list.appendChild(item);
 });
 els.list.scrollTop = scroll;
@@ -2185,13 +2248,7 @@ window.history.replaceState(null, '', url);
 function setActions(chat) {
 const status = chat ? chat.status : null;
 const mine = chat && chat.agent_id === cfg.meId;
-const pinned = !!(chat && chat.pinned);
 els.claimBtn.hidden = status !== 'waiting';
-els.pinBtn.hidden = !(status === 'active' && mine);
-els.pinBtn.classList.toggle('is-pinned', pinned);
-els.pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
-els.pinBtn.innerHTML = pinned ? '<i class="fa-solid fa-thumbtack"></i> Pinned' : '<i class="fa-solid fa-thumbtack"></i> Pin';
-els.pinBtn.title = pinned ? 'Pinned — won\'t auto-clear after 24h of inactivity. Click to unpin.' : 'Pin this chat to prevent 24h inactivity auto-clear (max ' + (cfg.maxPins || 3) + ').';
 els.releaseBtn.hidden = !(status === 'active' && mine);
 els.closeBtn.hidden = !(status === 'waiting' || status === 'active');
 const canWrite = status === 'waiting' || (status === 'active' && mine);
@@ -2839,14 +2896,6 @@ sync();
 }
 }
 els.claimBtn.addEventListener('click', () => action('claim', els.claimBtn));
-els.pinBtn.addEventListener('click', () => {
-if (!state.chat) return;
-if (!state.chat.pinned && state.pinnedCount >= (cfg.maxPins || 3)) {
-showToast('Maximum number of pinned chats reached');
-return;
-}
-action(state.chat.pinned ? 'unpin' : 'pin', els.pinBtn);
-});
 const logoutForm = byId('logoutForm');
 logoutForm.addEventListener('submit', async (event) => {
 if (logoutForm.dataset.confirmed || !state.mineCount) return;
